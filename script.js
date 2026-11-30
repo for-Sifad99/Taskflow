@@ -385,8 +385,6 @@ closeTaskModalButton?.addEventListener("click", closeTaskModal);
 
 cancelTaskButton?.addEventListener("click", closeTaskModal);
 
-// Task form validation and creation
-
 taskForm?.addEventListener("submit", function (event) {
     event.preventDefault();
 
@@ -463,6 +461,54 @@ taskFilterButtons.forEach(button => {
     });
 });
 
+// Update task status
+
+function updateTaskStatus(taskId, newStatus) {
+    const task = tasks.find(
+        item => item.id === taskId && item.userId === currentUser?.id
+    );
+
+    if (!task) return;
+
+    task.status = newStatus;
+    task.updatedAt = new Date().toISOString();
+
+    saveTasks();
+    renderTaskList();
+
+    showToast(`Task marked as ${getTaskStatusLabel(newStatus)}.`);
+}
+
+function createStatusButton(task) {
+    const button = document.createElement("button");
+    button.type = "button";
+
+    if (task.status === "scheduled") {
+        button.className = "task-complete-button";
+        button.textContent = "Start Task";
+
+        button.addEventListener("click", () => {
+            updateTaskStatus(task.id, "progress");
+        });
+    } else if (task.status === "progress") {
+        button.className = "task-complete-button";
+        button.textContent = "Mark Complete";
+
+        button.addEventListener("click", () => {
+            updateTaskStatus(task.id, "completed");
+        });
+    } else {
+        button.className = "task-edit-button";
+        button.textContent = "Reopen Task";
+
+        button.addEventListener("click", () => {
+            updateTaskStatus(task.id, "scheduled");
+        });
+    }
+
+    return button;
+}
+
 function renderTaskList() {
     const taskList = document.getElementById("all-task-list");
     const taskSummary = document.getElementById("task-list-summary");
@@ -475,7 +521,7 @@ function renderTaskList() {
 
     updateTaskFilterCounts(userTasks);
 
-    let filteredTasks = userTasks.filter(task => {
+    const filteredTasks = userTasks.filter(task => {
         const matchesFilter =
             activeTaskFilter === "all" ||
             task.status === activeTaskFilter;
@@ -539,9 +585,15 @@ function renderTaskList() {
         status.className = `task-status ${task.status}`;
         status.textContent = getTaskStatusLabel(task.status);
 
+        const actions = document.createElement("div");
+        actions.className = "task-card-actions";
+
+        const statusButton = createStatusButton(task);
+        actions.appendChild(statusButton);
+
         content.append(title, description);
         footer.append(date, status);
-        card.append(content, footer);
+        card.append(content, footer, actions);
 
         taskList.appendChild(card);
     });

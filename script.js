@@ -180,9 +180,29 @@ signupForm.addEventListener("submit", event => {
         return;
     }
 
+    const newUser = {
+        id: generateId(),
+        username,
+        email,
+        password,
+        createdAt: new Date().toISOString()
+    };
+
+    users.push(newUser);
+    saveUsers();
+
+    signupForm.reset();
+
     showMessage(
         signupMessage,
-        "All details are valid.",
+        "Account created successfully. Please log in.",
+        "#62d6a7"
+    );
+
+    switchAuthTab("login");
+    showMessage(
+        loginMessage,
+        "Your account is ready. Please log in.",
         "#62d6a7"
     );
 });

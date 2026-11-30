@@ -95,6 +95,16 @@ function formatDate(date) {
     });
 }
 
+function formatDateTime(date) {
+    return new Date(date).toLocaleString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit"
+    });
+}
+
 function getInitials(name) {
     return name
         .split(" ")
@@ -202,6 +212,8 @@ function showWorkspace() {
     if (welcomeUsername) {
         welcomeUsername.textContent = currentUser.username;
     }
+
+    renderTaskList();
 }
 
 function showAuthScreen() {
@@ -275,6 +287,10 @@ function navigateToPage(pageId) {
     navLinks.forEach(link => {
         link.classList.toggle("active", link.dataset.page === pageId);
     });
+
+    if (pageId === "tasks-page") {
+        renderTaskList();
+    }
 
     if (window.innerWidth <= 768) {
         sidebar?.classList.remove("open");
@@ -417,9 +433,85 @@ taskForm?.addEventListener("submit", function (event) {
     tasks.push(newTask);
     saveTasks();
 
+    renderTaskList();
     closeTaskModal();
     showToast("Task created successfully.");
 });
+
+// Render saved tasks
+
+function renderTaskList() {
+    const taskList = document.getElementById("all-task-list");
+    const taskSummary = document.getElementById("task-list-summary");
+
+    if (!taskList) return;
+
+    taskList.replaceChildren();
+
+    const userTasks = getCurrentUserTasks();
+
+    if (taskSummary) {
+        taskSummary.textContent = `${userTasks.length} ${
+            userTasks.length === 1 ? "task" : "tasks"
+        }`;
+    }
+
+    if (userTasks.length === 0) {
+        const emptyMessage = document.createElement("div");
+        emptyMessage.className = "task-empty";
+        emptyMessage.textContent = "No tasks yet. Create your first task to get started.";
+
+        taskList.appendChild(emptyMessage);
+        return;
+    }
+
+    const sortedTasks = [...userTasks].sort(
+        (a, b) => new Date(a.startTime) - new Date(b.startTime)
+    );
+
+    sortedTasks.forEach(task => {
+        const card = document.createElement("article");
+        card.className = "task-card";
+
+        const content = document.createElement("div");
+        content.className = "task-card-content";
+
+        const title = document.createElement("h3");
+        title.className = "task-card-title";
+        title.textContent = task.title;
+
+        const description = document.createElement("p");
+        description.className = "task-card-description";
+        description.textContent = task.description || "No description provided.";
+
+        const footer = document.createElement("div");
+        footer.className = "task-card-footer";
+
+        const date = document.createElement("span");
+        date.className = "task-card-date";
+        date.textContent = formatDateTime(task.startTime);
+
+        const status = document.createElement("span");
+        status.className = `task-status ${task.status}`;
+        status.textContent = getTaskStatusLabel(task.status);
+
+        content.append(title, description);
+        footer.append(date, status);
+        card.append(content, footer);
+
+        taskList.appendChild(card);
+    });
+}
+
+function getTaskStatusLabel(status) {
+    const labels = {
+        scheduled: "Scheduled",
+        progress: "In Progress",
+        completed: "Completed"
+    };
+
+    return labels[status] || "Scheduled";
+}
 
 document.addEventListener("DOMContentLoaded", function () {
     switchAuthTab("login");

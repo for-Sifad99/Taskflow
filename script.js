@@ -21,6 +21,9 @@ const cancelTaskButton = document.getElementById("cancel-task-button");
 const taskIdInput = document.getElementById("task-id");
 const taskFormMessage = document.getElementById("task-form-message");
 
+const taskSearchInput = document.getElementById("task-search");
+const taskFilterButtons = document.querySelectorAll("[data-task-filter]");
+
 const STORAGE_KEYS = {
     users: "taskflow_users",
     currentUser: "taskflow_current_user",
@@ -438,7 +441,27 @@ taskForm?.addEventListener("submit", function (event) {
     showToast("Task created successfully.");
 });
 
-// Render saved tasks
+// Task search and filters
+
+taskSearchInput?.addEventListener("input", function () {
+    searchQuery = this.value.trim().toLowerCase();
+    renderTaskList();
+});
+
+taskFilterButtons.forEach(button => {
+    button.addEventListener("click", function () {
+        activeTaskFilter = this.dataset.taskFilter;
+
+        taskFilterButtons.forEach(filterButton => {
+            filterButton.classList.toggle(
+                "active",
+                filterButton.dataset.taskFilter === activeTaskFilter
+            );
+        });
+
+        renderTaskList();
+    });
+});
 
 function renderTaskList() {
     const taskList = document.getElementById("all-task-list");
@@ -450,26 +473,47 @@ function renderTaskList() {
 
     const userTasks = getCurrentUserTasks();
 
+    updateTaskFilterCounts(userTasks);
+
+    let filteredTasks = userTasks.filter(task => {
+        const matchesFilter =
+            activeTaskFilter === "all" ||
+            task.status === activeTaskFilter;
+
+        const matchesSearch =
+            task.title.toLowerCase().includes(searchQuery) ||
+            (task.description || "").toLowerCase().includes(searchQuery);
+
+        return matchesFilter && matchesSearch;
+    });
+
     if (taskSummary) {
-        taskSummary.textContent = `${userTasks.length} ${
-            userTasks.length === 1 ? "task" : "tasks"
+        taskSummary.textContent = `${filteredTasks.length} ${
+            filteredTasks.length === 1 ? "task" : "tasks"
         }`;
     }
 
-    if (userTasks.length === 0) {
+    if (filteredTasks.length === 0) {
         const emptyMessage = document.createElement("div");
         emptyMessage.className = "task-empty";
-        emptyMessage.textContent = "No tasks yet. Create your first task to get started.";
+
+        if (userTasks.length === 0) {
+            emptyMessage.textContent =
+                "No tasks yet. Create your first task to get started.";
+        } else {
+            emptyMessage.textContent =
+                "No tasks found. Try another search or filter.";
+        }
 
         taskList.appendChild(emptyMessage);
         return;
     }
 
-    const sortedTasks = [...userTasks].sort(
+    filteredTasks.sort(
         (a, b) => new Date(a.startTime) - new Date(b.startTime)
     );
 
-    sortedTasks.forEach(task => {
+    filteredTasks.forEach(task => {
         const card = document.createElement("article");
         card.className = "task-card";
 
@@ -500,6 +544,28 @@ function renderTaskList() {
         card.append(content, footer);
 
         taskList.appendChild(card);
+    });
+}
+
+function updateTaskFilterCounts(userTasks) {
+    const counts = {
+        all: userTasks.length,
+        scheduled: userTasks.filter(task => task.status === "scheduled").length,
+        progress: userTasks.filter(task => task.status === "progress").length,
+        completed: userTasks.filter(task => task.status === "completed").length
+    };
+
+    const countElements = {
+        all: document.getElementById("all-task-count"),
+        scheduled: document.getElementById("scheduled-tab-count"),
+        progress: document.getElementById("progress-tab-count"),
+        completed: document.getElementById("completed-tab-count")
+    };
+
+    Object.keys(counts).forEach(status => {
+        if (countElements[status]) {
+            countElements[status].textContent = counts[status];
+        }
     });
 }
 

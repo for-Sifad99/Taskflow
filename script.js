@@ -143,6 +143,50 @@ showSignupButton.addEventListener("click", () => {
     switchAuthTab("signup");
 });
 
+signupForm.addEventListener("submit", event => {
+    event.preventDefault();
+
+    const username = document.getElementById("signup-username").value.trim();
+    const email = document.getElementById("signup-email").value.trim().toLowerCase();
+    const password = document.getElementById("signup-password").value;
+    const confirmPassword = document.getElementById("signup-confirm-password").value;
+
+    clearMessage(signupMessage);
+
+    if (!username || !email || !password || !confirmPassword) {
+        showMessage(signupMessage, "Please fill in all fields.");
+        return;
+    }
+
+    if (!isValidEmail(email)) {
+        showMessage(signupMessage, "Please enter a valid email address.");
+        return;
+    }
+
+    if (password.length < 6) {
+        showMessage(signupMessage, "Password must be at least 6 characters.");
+        return;
+    }
+
+    if (password !== confirmPassword) {
+        showMessage(signupMessage, "Passwords do not match.");
+        return;
+    }
+
+    const emailExists = users.some(user => user.email === email);
+
+    if (emailExists) {
+        showMessage(signupMessage, "An account with this email already exists.");
+        return;
+    }
+
+    showMessage(
+        signupMessage,
+        "All details are valid.",
+        "#62d6a7"
+    );
+});
+
 document.addEventListener("DOMContentLoaded", () => {
     switchAuthTab("login");
 

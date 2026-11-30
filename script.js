@@ -64,6 +64,11 @@ const recentTaskList = document.getElementById("recent-task-list");
 
 const toastContainer = document.getElementById("toast-container");
 
+const accountForm = document.getElementById("account-form");
+const accountUsernameInput = document.getElementById("account-username");
+const accountEmailInput = document.getElementById("account-email");
+const accountMessage = document.getElementById("account-message");
+
 function saveUsers() {
     localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
 }
@@ -85,18 +90,12 @@ function isValidEmail(email) {
 }
 
 function getInitials(name) {
-    return name
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((part) => part[0].toUpperCase())
-        .join("");
+    return name.trim().split(/\s+/).slice(0, 2)
+        .map((part) => part[0].toUpperCase()).join("");
 }
 
 function formatDate(dateString) {
-    const date = new Date(dateString);
-
-    return date.toLocaleString("en-US", {
+    return new Date(dateString).toLocaleString("en-US", {
         month: "short",
         day: "numeric",
         year: "numeric",
@@ -121,9 +120,7 @@ function showToast(message, type = "success") {
 
     toastContainer.appendChild(toast);
 
-    setTimeout(() => {
-        toast.remove();
-    }, 3000);
+    setTimeout(() => toast.remove(), 3000);
 }
 
 function getCurrentUserTasks() {
@@ -165,25 +162,44 @@ function showWorkspace() {
 function updateUserInterface() {
     if (!currentUser) return;
 
-    if (headerUsername) {
-        headerUsername.textContent = currentUser.username;
-    }
+    if (headerUsername) headerUsername.textContent = currentUser.username;
+    if (welcomeUsername) welcomeUsername.textContent = currentUser.username;
 
-    if (welcomeUsername) {
-        welcomeUsername.textContent = currentUser.username;
-    }
-
-    const accountUsername = document.getElementById("account-username");
-    const accountEmail = document.getElementById("account-email");
     const accountDisplayName = document.getElementById("account-display-name");
     const accountDisplayEmail = document.getElementById("account-display-email");
     const accountAvatar = document.getElementById("account-avatar");
 
-    if (accountUsername) accountUsername.value = currentUser.username;
-    if (accountEmail) accountEmail.value = currentUser.email;
-    if (accountDisplayName) accountDisplayName.textContent = currentUser.username;
-    if (accountDisplayEmail) accountDisplayEmail.textContent = currentUser.email;
-    if (accountAvatar) accountAvatar.textContent = getInitials(currentUser.username);
+    if (accountUsernameInput) accountUsernameInput.value = currentUser.username;
+    if (accountEmailInput) accountEmailInput.value = currentUser.email;
+
+    if (accountDisplayName) {
+        accountDisplayName.textContent = currentUser.username;
+    }
+
+    if (accountDisplayEmail) {
+        accountDisplayEmail.textContent = currentUser.email;
+    }
+
+    if (accountAvatar) {
+        accountAvatar.textContent = getInitials(currentUser.username);
+    }
+
+    const accountCreatedDate = document.getElementById("account-created-date");
+    const accountTotalTasks = document.getElementById("account-total-tasks");
+
+    if (accountCreatedDate && currentUser.createdAt) {
+        accountCreatedDate.textContent = new Date(
+            currentUser.createdAt
+        ).toLocaleDateString("en-US", {
+            month: "long",
+            day: "numeric",
+            year: "numeric"
+        });
+    }
+
+    if (accountTotalTasks) {
+        accountTotalTasks.textContent = getCurrentUserTasks().length;
+    }
 }
 
 function showPage(pageId) {
@@ -242,7 +258,9 @@ function editTask(taskId) {
 
     if (taskIdInput) taskIdInput.value = task.id;
     if (taskTitleInput) taskTitleInput.value = task.title;
-    if (taskDescriptionInput) taskDescriptionInput.value = task.description || "";
+    if (taskDescriptionInput) {
+        taskDescriptionInput.value = task.description || "";
+    }
 
     if (taskStartTimeInput) {
         const date = new Date(task.startTime);
@@ -271,7 +289,6 @@ function openDeleteModal(taskId) {
 
 function closeDeleteModal() {
     if (deleteModal) deleteModal.hidden = true;
-
     selectedDeleteTaskId = null;
 }
 
@@ -295,6 +312,7 @@ function deleteSelectedTask() {
     closeDeleteModal();
     renderTasks();
     updateDashboard();
+    updateUserInterface();
 
     showToast("Task deleted successfully.");
 }
@@ -337,6 +355,7 @@ function updateTaskStatus(taskId) {
     saveTasks();
     renderTasks();
     updateDashboard();
+    updateUserInterface();
 
     showToast("Task status updated.");
 }
@@ -468,27 +487,28 @@ function updateTaskCounts(userTasks = getCurrentUserTasks()) {
 
     const allCount = userTasks.length;
 
-    const scheduledElement = document.getElementById("scheduled-count");
-    const progressElement = document.getElementById("progress-count");
-    const completedElement = document.getElementById("completed-count");
+    const elements = {
+        scheduled: document.getElementById("scheduled-count"),
+        progress: document.getElementById("progress-count"),
+        completed: document.getElementById("completed-count"),
+        allTab: document.getElementById("all-task-count"),
+        scheduledTab: document.getElementById("scheduled-tab-count"),
+        progressTab: document.getElementById("progress-tab-count"),
+        completedTab: document.getElementById("completed-tab-count"),
+        summary: document.getElementById("task-list-summary")
+    };
 
-    const allTabCount = document.getElementById("all-task-count");
-    const scheduledTabCount = document.getElementById("scheduled-tab-count");
-    const progressTabCount = document.getElementById("progress-tab-count");
-    const completedTabCount = document.getElementById("completed-tab-count");
-    const summary = document.getElementById("task-list-summary");
+    if (elements.scheduled) elements.scheduled.textContent = scheduledCount;
+    if (elements.progress) elements.progress.textContent = progressCount;
+    if (elements.completed) elements.completed.textContent = completedCount;
 
-    if (scheduledElement) scheduledElement.textContent = scheduledCount;
-    if (progressElement) progressElement.textContent = progressCount;
-    if (completedElement) completedElement.textContent = completedCount;
+    if (elements.allTab) elements.allTab.textContent = allCount;
+    if (elements.scheduledTab) elements.scheduledTab.textContent = scheduledCount;
+    if (elements.progressTab) elements.progressTab.textContent = progressCount;
+    if (elements.completedTab) elements.completedTab.textContent = completedCount;
 
-    if (allTabCount) allTabCount.textContent = allCount;
-    if (scheduledTabCount) scheduledTabCount.textContent = scheduledCount;
-    if (progressTabCount) progressTabCount.textContent = progressCount;
-    if (completedTabCount) completedTabCount.textContent = completedCount;
-
-    if (summary) {
-        summary.textContent = `${getFilteredTasks().length} tasks`;
+    if (elements.summary) {
+        elements.summary.textContent = `${getFilteredTasks().length} tasks`;
     }
 }
 
@@ -552,6 +572,7 @@ function handleTaskFormSubmit(event) {
         closeTaskModal();
         renderTasks();
         updateDashboard();
+        updateUserInterface();
 
         showToast("Task updated successfully.");
         return;
@@ -573,6 +594,7 @@ function handleTaskFormSubmit(event) {
     closeTaskModal();
     renderTasks();
     updateDashboard();
+    updateUserInterface();
 
     showToast("Task created successfully.");
 }
@@ -605,9 +627,7 @@ function handleSignup(event) {
         return;
     }
 
-    const emailExists = users.some((user) => user.email === email);
-
-    if (emailExists) {
+    if (users.some((user) => user.email === email)) {
         showMessage(signupMessage, "An account with this email already exists.");
         return;
     }
@@ -659,6 +679,59 @@ function handleLogin(event) {
     showToast("Welcome back!");
 }
 
+function handleAccountUpdate(event) {
+    event.preventDefault();
+
+    if (!currentUser) return;
+
+    const username = accountUsernameInput.value.trim();
+    const email = accountEmailInput.value.trim().toLowerCase();
+
+    if (!username || !email) {
+        showMessage(accountMessage, "Please fill in both fields.");
+        return;
+    }
+
+    if (!isValidEmail(email)) {
+        showMessage(accountMessage, "Please enter a valid email address.");
+        return;
+    }
+
+    const emailAlreadyUsed = users.some((user) =>
+        user.email === email && user.id !== currentUser.id
+    );
+
+    if (emailAlreadyUsed) {
+        showMessage(accountMessage, "This email is already being used.");
+        return;
+    }
+
+    const userIndex = users.findIndex((user) =>
+        user.id === currentUser.id
+    );
+
+    if (userIndex === -1) {
+        showMessage(accountMessage, "Account could not be found.");
+        return;
+    }
+
+    users[userIndex] = {
+        ...users[userIndex],
+        username,
+        email
+    };
+
+    currentUser = users[userIndex];
+
+    saveUsers();
+    saveCurrentUser();
+
+    updateUserInterface();
+
+    showMessage(accountMessage, "Account details updated successfully.", "success");
+    showToast("Account updated successfully.");
+}
+
 function handleLogout() {
     currentUser = null;
     localStorage.removeItem(STORAGE_KEYS.currentUser);
@@ -675,10 +748,10 @@ signupForm?.addEventListener("submit", handleSignup);
 loginForm?.addEventListener("submit", handleLogin);
 signOutButton?.addEventListener("click", handleLogout);
 
+accountForm?.addEventListener("submit", handleAccountUpdate);
+
 document.querySelectorAll("[data-page]").forEach((link) => {
-    link.addEventListener("click", () => {
-        showPage(link.dataset.page);
-    });
+    link.addEventListener("click", () => showPage(link.dataset.page));
 });
 
 menuToggle?.addEventListener("click", () => {
@@ -695,15 +768,11 @@ cancelDeleteButton?.addEventListener("click", closeDeleteModal);
 confirmDeleteButton?.addEventListener("click", deleteSelectedTask);
 
 deleteModal?.addEventListener("click", (event) => {
-    if (event.target === deleteModal) {
-        closeDeleteModal();
-    }
+    if (event.target === deleteModal) closeDeleteModal();
 });
 
 taskModal?.addEventListener("click", (event) => {
-    if (event.target === taskModal) {
-        closeTaskModal();
-    }
+    if (event.target === taskModal) closeTaskModal();
 });
 
 taskSearchInput?.addEventListener("input", (event) => {

@@ -1,0 +1,127 @@
+const authScreen = document.getElementById("auth-screen");
+const workspace = document.getElementById("workspace");
+
+const showLoginButton = document.getElementById("show-login");
+const showSignupButton = document.getElementById("show-signup");
+
+const loginForm = document.getElementById("login-form");
+const signupForm = document.getElementById("signup-form");
+
+const loginMessage = document.getElementById("login-message");
+const signupMessage = document.getElementById("signup-message");
+
+const sidebar = document.querySelector(".sidebar");
+const menuToggle = document.getElementById("menu-toggle");
+
+const signOutButton = document.getElementById("sign-out-button");
+
+const taskModal = document.getElementById("task-modal");
+const deleteModal = document.getElementById("delete-modal");
+
+const taskForm = document.getElementById("task-form");
+const accountForm = document.getElementById("account-form");
+
+const toastContainer = document.getElementById("toast-container");
+
+const STORAGE_KEYS = {
+    users: "taskflow_users",
+    currentUser: "taskflow_current_user",
+    tasks: "taskflow_tasks"
+};
+
+let users = JSON.parse(localStorage.getItem(STORAGE_KEYS.users)) || [];
+
+let currentUser = JSON.parse(
+    localStorage.getItem(STORAGE_KEYS.currentUser)
+) || null;
+
+let tasks = JSON.parse(localStorage.getItem(STORAGE_KEYS.tasks)) || [];
+
+let activeTaskFilter = "all";
+let searchQuery = "";
+let selectedTaskId = null;
+
+function saveUsers() {
+    localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
+}
+
+function saveCurrentUser() {
+    localStorage.setItem(
+        STORAGE_KEYS.currentUser,
+        JSON.stringify(currentUser)
+    );
+}
+
+function saveTasks() {
+    localStorage.setItem(STORAGE_KEYS.tasks, JSON.stringify(tasks));
+}
+
+function showMessage(element, message, color = "#ff7777") {
+    if (!element) return;
+
+    element.textContent = message;
+    element.style.color = color;
+}
+
+function clearMessage(element) {
+    if (!element) return;
+
+    element.textContent = "";
+}
+
+function showToast(message) {
+    if (!toastContainer) return;
+
+    const toast = document.createElement("div");
+
+    toast.className = "toast";
+    toast.textContent = message;
+
+    toastContainer.appendChild(toast);
+
+    setTimeout(() => {
+        toast.remove();
+    }, 3000);
+}
+
+function getCurrentUserTasks() {
+    if (!currentUser) return [];
+
+    return tasks.filter(task => task.userId === currentUser.id);
+}
+
+function generateId() {
+    return Date.now().toString() + Math.random().toString(36).slice(2, 9);
+}
+
+function formatDate(dateValue) {
+    const date = new Date(dateValue);
+
+    return date.toLocaleString("en-US", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit"
+    });
+}
+
+function getInitials(name) {
+    if (!name) return "U";
+
+    return name
+        .trim()
+        .split(/\s+/)
+        .map(word => word[0])
+        .join("")
+        .slice(0, 2)
+        .toUpperCase();
+}
+
+function isValidEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    console.log("TaskFlow application initialized.");
+});

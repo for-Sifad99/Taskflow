@@ -16,7 +16,6 @@
   <div class="app-container">
 
     <section class="auth-section" id="auth-screen">
-
       <div class="auth-container">
 
         <div class="auth-heading">
@@ -35,26 +34,15 @@
 
           <div class="form-group">
             <label for="login-email">Gmail Address</label>
-            <input
-              type="email"
-              id="login-email"
-              placeholder="Enter your Gmail"
-              required
-            >
+            <input type="email" id="login-email" placeholder="Enter your Gmail" required>
           </div>
 
           <div class="form-group">
             <label for="login-password">Password</label>
-            <input
-              type="password"
-              id="login-password"
-              placeholder="Enter your password"
-              required
-            >
+            <input type="password" id="login-password" placeholder="Enter your password" required>
           </div>
 
           <p class="form-message" id="login-message"></p>
-
           <button type="submit">Login</button>
         </form>
 
@@ -63,57 +51,124 @@
 
           <div class="form-group">
             <label for="signup-username">Username</label>
-            <input
-              type="text"
-              id="signup-username"
-              placeholder="Enter your username"
-              required
-            >
+            <input type="text" id="signup-username" placeholder="Enter your username" required>
           </div>
 
           <div class="form-group">
             <label for="signup-email">Gmail Address</label>
-            <input
-              type="email"
-              id="signup-email"
-              placeholder="Enter your Gmail"
-              required
-            >
+            <input type="email" id="signup-email" placeholder="Enter your Gmail" required>
           </div>
 
           <div class="form-group">
             <label for="signup-password">Password</label>
-            <input
-              type="password"
-              id="signup-password"
-              placeholder="Create a password"
-              required
-            >
+            <input type="password" id="signup-password" placeholder="Create a password" required>
           </div>
 
           <div class="form-group">
             <label for="signup-confirm-password">Confirm Password</label>
-            <input
-              type="password"
-              id="signup-confirm-password"
-              placeholder="Confirm your password"
-              required
-            >
+            <input type="password" id="signup-confirm-password" placeholder="Confirm your password" required>
           </div>
 
           <p class="form-message" id="signup-message"></p>
-
           <button type="submit">Create Account</button>
         </form>
 
       </div>
-
     </section>
 
-    <main class="main-content" id="workspace" hidden>
-      <h2>Dashboard</h2>
-      <p>Welcome to your personal workspace.</p>
-    </main>
+    <div class="workspace" id="workspace" hidden>
+
+      <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-brand">
+          <h2>TaskFlow</h2>
+        </div>
+
+        <nav class="sidebar-nav">
+          <a href="#dashboard" class="nav-link active" data-page="dashboard">
+            Dashboard
+          </a>
+
+          <a href="#tasks" class="nav-link" data-page="tasks">
+            My Tasks
+          </a>
+
+          <a href="#account" class="nav-link" data-page="account">
+            My Account
+          </a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <button type="button" id="logout-button">Sign Out</button>
+        </div>
+
+      </aside>
+
+      <main class="main-content">
+
+        <header class="topbar">
+          <button type="button" id="menu-toggle" aria-label="Open menu">
+            Menu
+          </button>
+
+          <div class="header-user">
+            <span id="header-username">User</span>
+          </div>
+        </header>
+
+        <section class="dashboard-page" id="dashboard-page">
+
+          <div class="page-heading">
+            <div>
+              <h1>Dashboard</h1>
+              <p>Welcome back, <span id="welcome-username">User</span>!</p>
+            </div>
+
+            <p id="header-date"></p>
+          </div>
+
+          <section class="stats-grid">
+
+            <article class="stat-card">
+              <h3>Scheduled</h3>
+              <p id="scheduled-count">0</p>
+            </article>
+
+            <article class="stat-card">
+              <h3>In Progress</h3>
+              <p id="progress-count">0</p>
+            </article>
+
+            <article class="stat-card">
+              <h3>Completed</h3>
+              <p id="completed-count">0</p>
+            </article>
+
+          </section>
+
+          <section class="dashboard-section">
+            <h2>Upcoming Tasks</h2>
+            <div id="upcoming-task-list"></div>
+          </section>
+
+          <section class="dashboard-section">
+            <h2>Recent Tasks</h2>
+            <div id="recent-task-list"></div>
+          </section>
+
+        </section>
+
+        <section class="tasks-page" id="tasks-page" hidden>
+          <h1>My Tasks</h1>
+        </section>
+
+        <section class="account-page" id="account-page" hidden>
+          <h1>My Account</h1>
+        </section>
+
+      </main>
+
+    </div>
 
   </div>
 

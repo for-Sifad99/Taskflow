@@ -334,10 +334,14 @@ window.addEventListener("resize", function () {
     }
 });
 
+// Task modal
+
 function openTaskModal() {
     if (!taskModal) return;
 
     taskForm?.reset();
+
+    selectedTaskId = null;
 
     if (taskIdInput) {
         taskIdInput.value = "";
@@ -358,6 +362,8 @@ function closeTaskModal() {
 
     taskModal.hidden = true;
     taskForm?.reset();
+
+    selectedTaskId = null;
 
     if (taskIdInput) {
         taskIdInput.value = "";
@@ -384,6 +390,51 @@ addTaskButton?.addEventListener("click", openTaskModal);
 closeTaskModalButton?.addEventListener("click", closeTaskModal);
 
 cancelTaskButton?.addEventListener("click", closeTaskModal);
+
+// Create and edit tasks
+
+function editTask(taskId) {
+    const task = tasks.find(
+        item => item.id === taskId && item.userId === currentUser?.id
+    );
+
+    if (!task) return;
+
+    selectedTaskId = task.id;
+
+    taskForm?.reset();
+
+    if (taskIdInput) {
+        taskIdInput.value = task.id;
+    }
+
+    document.getElementById("task-title").value = task.title;
+    document.getElementById("task-description").value = task.description || "";
+
+    const startTimeInput = document.getElementById("task-start-time");
+
+    if (startTimeInput) {
+        const localDateTime = new Date(
+            new Date(task.startTime).getTime() -
+            new Date(task.startTime).getTimezoneOffset() * 60000
+        ).toISOString().slice(0, 16);
+
+        startTimeInput.value = localDateTime;
+    }
+
+    if (taskModalTitle) {
+        taskModalTitle.textContent = "Edit Task";
+    }
+
+    clearMessage(taskFormMessage);
+    setMinimumTaskDate();
+
+    if (startTimeInput) {
+        startTimeInput.min = "";
+    }
+
+    taskModal.hidden = false;
+}
 
 taskForm?.addEventListener("submit", function (event) {
     event.preventDefault();
@@ -421,6 +472,29 @@ taskForm?.addEventListener("submit", function (event) {
         return;
     }
 
+    if (selectedTaskId) {
+        const task = tasks.find(
+            item => item.id === selectedTaskId && item.userId === currentUser.id
+        );
+
+        if (!task) {
+            showMessage(taskFormMessage, "Task could not be found.");
+            return;
+        }
+
+        task.title = title;
+        task.description = description;
+        task.startTime = scheduledDate.toISOString();
+        task.updatedAt = new Date().toISOString();
+
+        saveTasks();
+        renderTaskList();
+        closeTaskModal();
+
+        showToast("Task updated successfully.");
+        return;
+    }
+
     const newTask = {
         id: generateId(),
         userId: currentUser.id,
@@ -436,6 +510,7 @@ taskForm?.addEventListener("submit", function (event) {
 
     renderTaskList();
     closeTaskModal();
+
     showToast("Task created successfully.");
 });
 
@@ -461,7 +536,7 @@ taskFilterButtons.forEach(button => {
     });
 });
 
-// Update task status
+// Task status updates
 
 function updateTaskStatus(taskId, newStatus) {
     const task = tasks.find(
@@ -508,6 +583,8 @@ function createStatusButton(task) {
 
     return button;
 }
+
+// Render tasks
 
 function renderTaskList() {
     const taskList = document.getElementById("all-task-list");
@@ -588,8 +665,17 @@ function renderTaskList() {
         const actions = document.createElement("div");
         actions.className = "task-card-actions";
 
+        const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.className = "task-edit-button";
+        editButton.textContent = "Edit";
+        editButton.addEventListener("click", () => {
+            editTask(task.id);
+        });
+
         const statusButton = createStatusButton(task);
-        actions.appendChild(statusButton);
+
+        actions.append(editButton, statusButton);
 
         content.append(title, description);
         footer.append(date, status);

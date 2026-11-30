@@ -201,6 +201,44 @@ function restoreSession() {
     showWorkspace();
 }
 
+function navigateToPage(pageId) {
+    const pages = document.querySelectorAll(".page");
+    const navigationLinks = document.querySelectorAll(".sidebar-nav a");
+
+    const targetPage = document.getElementById(pageId);
+
+    if (!targetPage) return;
+
+    pages.forEach(page => {
+        page.classList.remove("active");
+    });
+
+    targetPage.classList.add("active");
+
+    navigationLinks.forEach(link => {
+        link.classList.toggle(
+            "active",
+            link.dataset.page === pageId
+        );
+    });
+
+    if (sidebar) {
+        sidebar.classList.remove("open");
+    }
+}
+
+const navigationLinks = document.querySelectorAll(".sidebar-nav a");
+
+navigationLinks.forEach(link => {
+    link.addEventListener("click", event => {
+        event.preventDefault();
+
+        const pageId = link.dataset.page;
+
+        navigateToPage(pageId);
+    });
+});
+
 showLoginButton.addEventListener("click", () => {
     switchAuthTab("login");
 });
@@ -302,6 +340,7 @@ loginForm.addEventListener("submit", event => {
     loginForm.reset();
 
     showWorkspace();
+    navigateToPage("dashboard-page");
 
     showToast("Welcome back, " + currentUser.username + "!");
 });

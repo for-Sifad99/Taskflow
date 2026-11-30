@@ -1,284 +1,653 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TaskFlow - Manage Your Tasks</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b0d14">
+    <meta name="description" content="TaskFlow helps you organize your work and manage your daily tasks.">
+    <title>TaskFlow — Manage Your Tasks</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <div class="app-container">
+    <div class="app-container">
 
-    <!-- Authentication Screen -->
-    <section class="auth-screen" id="auth-screen">
-      <div class="auth-container">
+        <!-- Authentication -->
+        <section class="auth-screen" id="auth-screen">
+            <div class="auth-card">
 
-        <div class="auth-brand">
-          <h1>TaskFlow</h1>
-          <p>Organize your work. Simplify your life.</p>
-        </div>
+                <div class="auth-brand">
+                    <div class="brand-mark">T</div>
+                    <h1>TaskFlow<span>.</span></h1>
+                    <p>Organize your work. Simplify your life.</p>
+                </div>
 
-        <div class="auth-tabs">
-          <button type="button" id="show-login" class="active">Login</button>
-          <button type="button" id="show-signup">Sign Up</button>
-        </div>
+                <div class="auth-tabs" role="tablist" aria-label="Authentication options">
+                    <button
+                        type="button"
+                        id="show-login"
+                        class="active"
+                        role="tab"
+                        aria-selected="true"
+                        aria-controls="login-form"
+                    >
+                        Sign In
+                    </button>
 
-        <form id="login-form">
-          <h2>Welcome Back</h2>
+                    <button
+                        type="button"
+                        id="show-signup"
+                        role="tab"
+                        aria-selected="false"
+                        aria-controls="signup-form"
+                    >
+                        Create Account
+                    </button>
+                </div>
 
-          <div class="form-group">
-            <label for="login-email">Email Address</label>
-            <input type="email" id="login-email" placeholder="Enter your email" required>
-          </div>
+                <form id="login-form">
+                    <div class="form-heading">
+                        <h2>Welcome back</h2>
+                        <p>Enter your details to access your workspace.</p>
+                    </div>
 
-          <div class="form-group">
-            <label for="login-password">Password</label>
-            <input type="password" id="login-password" placeholder="Enter your password" required>
-          </div>
+                    <div class="form-group">
+                        <label for="login-email">Email address</label>
+                        <input
+                            type="email"
+                            id="login-email"
+                            placeholder="name@example.com"
+                            autocomplete="email"
+                            required
+                        >
+                    </div>
 
-          <p id="login-message" class="form-message"></p>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input
+                            type="password"
+                            id="login-password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+                    </div>
 
-          <button type="submit">Login</button>
-        </form>
+                    <p id="login-message" class="form-message" role="alert"></p>
 
-        <form id="signup-form" hidden>
-          <h2>Create Account</h2>
+                    <button type="submit" class="primary-button auth-submit">
+                        Sign In
+                    </button>
+                </form>
 
-          <div class="form-group">
-            <label for="signup-username">Username</label>
-            <input type="text" id="signup-username" placeholder="Enter username" required>
-          </div>
+                <form id="signup-form" hidden>
+                    <div class="form-heading">
+                        <h2>Create your account</h2>
+                        <p>Get started with your personal workspace.</p>
+                    </div>
 
-          <div class="form-group">
-            <label for="signup-email">Email Address</label>
-            <input type="email" id="signup-email" placeholder="Enter your email" required>
-          </div>
+                    <div class="form-group">
+                        <label for="signup-username">Username</label>
+                        <input
+                            type="text"
+                            id="signup-username"
+                            placeholder="Enter your name"
+                            autocomplete="name"
+                            required
+                        >
+                    </div>
 
-          <div class="form-group">
-            <label for="signup-password">Password</label>
-            <input type="password" id="signup-password" placeholder="Create password" required>
-          </div>
+                    <div class="form-group">
+                        <label for="signup-email">Email address</label>
+                        <input
+                            type="email"
+                            id="signup-email"
+                            placeholder="name@example.com"
+                            autocomplete="email"
+                            required
+                        >
+                    </div>
 
-          <div class="form-group">
-            <label for="signup-confirm-password">Confirm Password</label>
-            <input type="password" id="signup-confirm-password" placeholder="Confirm password" required>
-          </div>
+                    <div class="form-group">
+                        <label for="signup-password">Password</label>
+                        <input
+                            type="password"
+                            id="signup-password"
+                            placeholder="Create a password"
+                            autocomplete="new-password"
+                            required
+                        >
+                    </div>
 
-          <p id="signup-message" class="form-message"></p>
+                    <div class="form-group">
+                        <label for="signup-confirm-password">Confirm password</label>
+                        <input
+                            type="password"
+                            id="signup-confirm-password"
+                            placeholder="Confirm your password"
+                            autocomplete="new-password"
+                            required
+                        >
+                    </div>
 
-          <button type="submit">Create Account</button>
-        </form>
+                    <p id="signup-message" class="form-message" role="alert"></p>
 
-      </div>
-    </section>
+                    <button type="submit" class="primary-button auth-submit">
+                        Create Account
+                    </button>
+                </form>
 
-    <!-- Main Workspace -->
-    <section class="workspace" id="workspace" hidden>
+                <p class="auth-footer">
+                    Simple planning. Better productivity.
+                </p>
 
-      <aside class="sidebar" id="sidebar">
-        <div class="sidebar-brand">
-          <h2>TaskFlow</h2>
-        </div>
-
-        <nav class="sidebar-nav">
-          <a href="#" class="active" data-page="dashboard-page">Dashboard</a>
-          <a href="#" data-page="tasks-page">My Tasks</a>
-          <a href="#" data-page="account-page">My Account</a>
-        </nav>
-
-        <button type="button" id="logout-button">Sign Out</button>
-      </aside>
-
-      <main class="main-content">
-
-        <header class="app-header">
-          <button type="button" id="menu-toggle" aria-label="Toggle menu">☰</button>
-          <div class="header-user">
-            <span id="header-username">User</span>
-          </div>
-        </header>
-
-        <!-- Dashboard Page -->
-        <section class="page" id="dashboard-page">
-          <div class="page-heading">
-            <div>
-              <h1>Dashboard</h1>
-              <p>Welcome back, <span id="welcome-username">User</span>.</p>
             </div>
-            <span id="current-date"></span>
-          </div>
-
-          <div class="stats-container">
-            <div class="stat-card">
-              <h3>Scheduled</h3>
-              <p id="scheduled-count">0</p>
-            </div>
-
-            <div class="stat-card">
-              <h3>In Progress</h3>
-              <p id="progress-count">0</p>
-            </div>
-
-            <div class="stat-card">
-              <h3>Completed</h3>
-              <p id="completed-count">0</p>
-            </div>
-          </div>
-
-          <div class="dashboard-section">
-            <h2>Upcoming Tasks</h2>
-            <div id="upcoming-task-list"></div>
-          </div>
-
-          <div class="dashboard-section">
-            <h2>Recent Activity</h2>
-            <div id="recent-task-list"></div>
-          </div>
         </section>
 
-        <!-- My Tasks Page -->
-        <section class="page" id="tasks-page" hidden>
-          <div class="page-heading">
-            <div>
-              <h1>My Tasks</h1>
-              <p>Manage and organize your daily tasks.</p>
-            </div>
+        <!-- Main Workspace -->
+        <section class="workspace" id="workspace" hidden>
 
-            <button type="button" id="add-task-button">Add New Task</button>
-          </div>
+            <!-- Sidebar -->
+            <aside class="sidebar" id="sidebar">
 
-          <div class="task-toolbar">
-            <input type="search" id="task-search" placeholder="Search tasks...">
+                <div class="sidebar-brand">
+                    <div class="brand-mark">T</div>
+                    <h2>TaskFlow<span>.</span></h2>
+                </div>
 
-            <div class="task-filters">
-              <button type="button" data-task-filter="all" class="active">
-                All <span id="all-task-count">0</span>
-              </button>
+                <div class="sidebar-label">WORKSPACE</div>
 
-              <button type="button" data-task-filter="scheduled">
-                Scheduled <span id="scheduled-tab-count">0</span>
-              </button>
+                <nav class="sidebar-nav" aria-label="Main navigation">
+                    <a
+                        href="#"
+                        class="active"
+                        data-page="dashboard-page"
+                        aria-current="page"
+                    >
+                        <span class="nav-icon" aria-hidden="true">▦</span>
+                        <span>Dashboard</span>
+                    </a>
 
-              <button type="button" data-task-filter="progress">
-                In Progress <span id="progress-tab-count">0</span>
-              </button>
+                    <a href="#" data-page="tasks-page">
+                        <span class="nav-icon" aria-hidden="true">☷</span>
+                        <span>My Tasks</span>
+                    </a>
 
-              <button type="button" data-task-filter="completed">
-                Completed <span id="completed-tab-count">0</span>
-              </button>
-            </div>
-          </div>
+                    <a href="#" data-page="account-page">
+                        <span class="nav-icon" aria-hidden="true">◉</span>
+                        <span>My Account</span>
+                    </a>
+                </nav>
 
-          <p id="task-list-summary">All tasks</p>
-          <div id="all-task-list"></div>
+                <div class="sidebar-bottom">
+                    <div class="sidebar-user">
+                        <div class="sidebar-user-avatar" id="sidebar-user-avatar">U</div>
+                        <div class="sidebar-user-info">
+                            <strong id="sidebar-username">User</strong>
+                            <span>Personal workspace</span>
+                        </div>
+                    </div>
+
+                    <button
+                        type="button"
+                        id="sign-out-button"
+                        class="sign-out-button"
+                    >
+                        <span aria-hidden="true">↪</span>
+                        Sign Out
+                    </button>
+                </div>
+
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+
+                <header class="app-header">
+                    <div class="header-left">
+                        <button
+                            type="button"
+                            id="menu-toggle"
+                            aria-label="Toggle navigation menu"
+                            aria-expanded="false"
+                        >
+                            ☰
+                        </button>
+
+                        <div class="header-breadcrumb">
+                            <span>Workspace</span>
+                            <span class="breadcrumb-divider">/</span>
+                            <strong id="header-page-title">Dashboard</strong>
+                        </div>
+                    </div>
+
+                    <div class="header-user">
+                        <div class="header-user-details">
+                            <span class="header-user-label">Signed in as</span>
+                            <strong id="header-username">User</strong>
+                        </div>
+                        <div class="header-avatar" id="header-avatar">U</div>
+                    </div>
+                </header>
+
+                <!-- Dashboard -->
+                <section class="page dashboard-page" id="dashboard-page">
+
+                    <div class="page-heading dashboard-heading">
+                        <div>
+                            <span class="eyebrow">OVERVIEW</span>
+                            <h1>Dashboard</h1>
+                            <p>Welcome back, <strong id="welcome-username">User</strong>. Here's your productivity overview.</p>
+                        </div>
+
+                        <div class="date-display">
+                            <span class="date-icon" aria-hidden="true">▦</span>
+                            <span id="current-date"></span>
+                        </div>
+                    </div>
+
+                    <div class="stats-container">
+
+                        <article class="stat-card scheduled-stat">
+                            <div class="stat-card-top">
+                                <span class="stat-label">Scheduled Tasks</span>
+                                <span class="stat-icon" aria-hidden="true">◷</span>
+                            </div>
+                            <p class="stat-number" id="scheduled-count">0</p>
+                            <span class="stat-description">Tasks waiting to start</span>
+                        </article>
+
+                        <article class="stat-card progress-stat">
+                            <div class="stat-card-top">
+                                <span class="stat-label">In Progress</span>
+                                <span class="stat-icon" aria-hidden="true">◌</span>
+                            </div>
+                            <p class="stat-number" id="progress-count">0</p>
+                            <span class="stat-description">Tasks currently underway</span>
+                        </article>
+
+                        <article class="stat-card completed-stat">
+                            <div class="stat-card-top">
+                                <span class="stat-label">Completed</span>
+                                <span class="stat-icon" aria-hidden="true">✓</span>
+                            </div>
+                            <p class="stat-number" id="completed-count">0</p>
+                            <span class="stat-description">Tasks successfully finished</span>
+                        </article>
+
+                    </div>
+
+                    <!-- Completion Overview -->
+                    <section class="completion-overview" id="completion-overview">
+                        <div class="completion-overview-header">
+                            <div>
+                                <span class="eyebrow">YOUR PROGRESS</span>
+                                <h2>Task Completion Overview</h2>
+                                <p id="completion-overview-description">Your completed tasks</p>
+                            </div>
+                            <strong id="completion-overview-percentage">0%</strong>
+                        </div>
+
+                        <div class="completion-progress-track">
+                            <div
+                                class="completion-progress-bar"
+                                id="completion-overview-bar"
+                            ></div>
+                        </div>
+                    </section>
+
+                    <div class="dashboard-grid">
+
+                        <section class="dashboard-section">
+                            <div class="section-heading">
+                                <div>
+                                    <span class="eyebrow">UP NEXT</span>
+                                    <h2>Upcoming Tasks</h2>
+                                </div>
+                                <span class="section-indicator">Scheduled</span>
+                            </div>
+
+                            <div id="upcoming-task-list" class="dashboard-task-list"></div>
+                        </section>
+
+                        <section class="dashboard-section">
+                            <div class="section-heading">
+                                <div>
+                                    <span class="eyebrow">LATEST UPDATES</span>
+                                    <h2>Recent Activity</h2>
+                                </div>
+                                <span class="section-indicator">Recent</span>
+                            </div>
+
+                            <div id="recent-task-list" class="dashboard-task-list"></div>
+                        </section>
+
+                    </div>
+
+                </section>
+
+                <!-- My Tasks -->
+                <section class="page tasks-page" id="tasks-page" hidden>
+
+                    <div class="page-heading tasks-heading">
+                        <div>
+                            <span class="eyebrow">YOUR WORKSPACE</span>
+                            <h1>My Tasks</h1>
+                            <p>Keep track of your work and stay organized.</p>
+                        </div>
+
+                        <button
+                            type="button"
+                            id="add-task-button"
+                            class="primary-button"
+                        >
+                            <span aria-hidden="true">＋</span>
+                            Add New Task
+                        </button>
+                    </div>
+
+                    <section class="task-management-panel">
+
+                        <div class="task-toolbar">
+                            <div class="task-search-wrapper">
+                                <span class="search-icon" aria-hidden="true">⌕</span>
+                                <input
+                                    type="search"
+                                    id="task-search"
+                                    placeholder="Search tasks..."
+                                    aria-label="Search tasks"
+                                >
+                            </div>
+                        </div>
+
+                        <div class="task-filter-header">
+                            <h2>All Tasks</h2>
+
+                            <div class="task-filters" role="group" aria-label="Filter tasks">
+
+                                <button
+                                    type="button"
+                                    data-task-filter="all"
+                                    class="active"
+                                    aria-pressed="true"
+                                >
+                                    All <span id="all-task-count">0</span>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    data-task-filter="scheduled"
+                                    aria-pressed="false"
+                                >
+                                    Scheduled <span id="scheduled-tab-count">0</span>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    data-task-filter="progress"
+                                    aria-pressed="false"
+                                >
+                                    In Progress <span id="progress-tab-count">0</span>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    data-task-filter="completed"
+                                    aria-pressed="false"
+                                >
+                                    Completed <span id="completed-tab-count">0</span>
+                                </button>
+
+                            </div>
+                        </div>
+
+                        <p id="task-list-summary" class="task-list-summary">
+                            All tasks
+                        </p>
+
+                        <div id="all-task-list" class="task-list"></div>
+
+                    </section>
+
+                </section>
+
+                <!-- Account -->
+                <section class="page account-page" id="account-page" hidden>
+
+                    <div class="page-heading">
+                        <div>
+                            <span class="eyebrow">PERSONAL SETTINGS</span>
+                            <h1>My Account</h1>
+                            <p>Manage your profile and account information.</p>
+                        </div>
+                    </div>
+
+                    <div class="account-container">
+
+                        <section class="account-profile">
+                            <div class="account-avatar" id="account-avatar">U</div>
+
+                            <div class="account-profile-info">
+                                <h2 id="account-display-name">Username</h2>
+                                <p id="account-display-email">user@example.com</p>
+                                <span class="account-member-label">TaskFlow Member</span>
+                            </div>
+                        </section>
+
+                        <section class="account-settings">
+                            <div class="account-section-heading">
+                                <h2>Profile Information</h2>
+                                <p>Update the personal details associated with your account.</p>
+                            </div>
+
+                            <form id="account-form">
+
+                                <div class="form-group">
+                                    <label for="account-username">Username</label>
+                                    <input
+                                        type="text"
+                                        id="account-username"
+                                        placeholder="Enter your username"
+                                        autocomplete="name"
+                                        required
+                                    >
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="account-email">Email address</label>
+                                    <input
+                                        type="email"
+                                        id="account-email"
+                                        placeholder="Enter your email"
+                                        autocomplete="email"
+                                        required
+                                    >
+                                </div>
+
+                                <p id="account-message" class="form-message" role="status"></p>
+
+                                <button type="submit" class="primary-button">
+                                    Save Changes
+                                </button>
+
+                            </form>
+                        </section>
+
+                        <section class="account-information">
+                            <article class="account-info-card">
+                                <span class="account-info-icon" aria-hidden="true">▦</span>
+                                <div>
+                                    <p>Account Created</p>
+                                    <h3 id="account-created-date">-</h3>
+                                </div>
+                            </article>
+
+                            <article class="account-info-card">
+                                <span class="account-info-icon" aria-hidden="true">☷</span>
+                                <div>
+                                    <p>Total Tasks</p>
+                                    <h3 id="account-total-tasks">0</h3>
+                                </div>
+                            </article>
+                        </section>
+
+                    </div>
+
+                </section>
+
+            </main>
         </section>
 
-        <!-- Account Page -->
-        <section class="page" id="account-page" hidden>
-          <div class="page-heading">
-            <div>
-              <h1>My Account</h1>
-              <p>Manage your profile information.</p>
+        <!-- Task Creation and Editing Modal -->
+        <div
+            class="modal"
+            id="task-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="task-modal-title"
+            hidden
+        >
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <div>
+                        <span class="eyebrow">TASK MANAGEMENT</span>
+                        <h2 id="task-modal-title">Create New Task</h2>
+                    </div>
+
+                    <button
+                        type="button"
+                        id="close-task-modal"
+                        class="modal-close-button"
+                        aria-label="Close task form"
+                    >
+                        ×
+                    </button>
+                </div>
+
+                <form id="task-form">
+
+                    <input type="hidden" id="task-id">
+
+                    <div class="form-group">
+                        <label for="task-title">Task Title</label>
+                        <input
+                            type="text"
+                            id="task-title"
+                            placeholder="What needs to be done?"
+                            maxlength="100"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="task-description">Description <span>(Optional)</span></label>
+                        <textarea
+                            id="task-description"
+                            placeholder="Add some details about this task..."
+                            rows="4"
+                            maxlength="500"
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="task-start-time">Scheduled Date and Time</label>
+                        <input
+                            type="datetime-local"
+                            id="task-start-time"
+                            required
+                        >
+                        <span class="input-hint">Choose when you plan to start this task.</span>
+                    </div>
+
+                    <p id="task-form-message" class="form-message" role="alert"></p>
+
+                    <div class="modal-actions">
+                        <button
+                            type="button"
+                            id="cancel-task-button"
+                            class="secondary-button"
+                        >
+                            Cancel
+                        </button>
+
+                        <button
+                            type="submit"
+                            id="save-task-button"
+                            class="primary-button"
+                        >
+                            Create Task
+                        </button>
+                    </div>
+
+                </form>
+
             </div>
-          </div>
-
-          <div class="account-profile">
-            <div id="account-avatar">U</div>
-            <div>
-              <h2 id="account-display-name">Username</h2>
-              <p id="account-display-email">user@example.com</p>
-            </div>
-          </div>
-
-          <form id="account-form">
-            <div class="form-group">
-              <label for="account-username">Username</label>
-              <input type="text" id="account-username" required>
-            </div>
-
-            <div class="form-group">
-              <label for="account-email">Email Address</label>
-              <input type="email" id="account-email" required>
-            </div>
-
-            <p id="account-message" class="form-message"></p>
-
-            <button type="submit">Save Changes</button>
-          </form>
-
-          <div class="account-information">
-            <p>Account Created: <span id="account-created-date">-</span></p>
-            <p>Total Tasks: <span id="account-total-tasks">0</span></p>
-          </div>
-        </section>
-
-      </main>
-    </section>
-
-    <!-- Task Creation and Editing Modal -->
-    <div class="modal" id="task-modal" hidden>
-      <div class="modal-content">
-        <div class="modal-header">
-          <h2 id="task-modal-title">Create New Task</h2>
-          <button type="button" id="close-task-modal" aria-label="Close">×</button>
         </div>
 
-        <form id="task-form">
-          <input type="hidden" id="task-id">
+        <!-- Delete Confirmation Modal -->
+        <div
+            class="modal"
+            id="delete-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-modal-title"
+            hidden
+        >
+            <div class="modal-content delete-modal-content">
 
-          <div class="form-group">
-            <label for="task-title">Task Title</label>
-            <input type="text" id="task-title" placeholder="Enter task title" required>
-          </div>
+                <div class="delete-icon" aria-hidden="true">!</div>
 
-          <div class="form-group">
-            <label for="task-description">Description</label>
-            <textarea id="task-description" placeholder="Describe your task"></textarea>
-          </div>
+                <div class="modal-header">
+                    <h2 id="delete-modal-title">Delete Task?</h2>
 
-          <div class="form-group">
-            <label for="task-start-time">Scheduled Date and Time</label>
-            <input type="datetime-local" id="task-start-time" required>
-          </div>
+                    <button
+                        type="button"
+                        id="close-delete-modal"
+                        class="modal-close-button"
+                        aria-label="Close delete confirmation"
+                    >
+                        ×
+                    </button>
+                </div>
 
-          <p id="task-form-message" class="form-message"></p>
+                <div class="delete-modal-body">
+                    <p>Are you sure you want to delete this task?</p>
+                    <span>This action cannot be undone.</span>
+                </div>
 
-          <div class="modal-actions">
-            <button type="button" id="cancel-task-button">Cancel</button>
-            <button type="submit" id="save-task-button">Save Task</button>
-          </div>
-        </form>
-      </div>
+                <div class="modal-actions">
+                    <button
+                        type="button"
+                        id="cancel-delete-button"
+                        class="secondary-button"
+                    >
+                        Cancel
+                    </button>
+
+                    <button
+                        type="button"
+                        id="confirm-delete-button"
+                        class="danger-button"
+                    >
+                        Delete Task
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div
+            class="toast-container"
+            id="toast-container"
+            aria-live="polite"
+            aria-atomic="true"
+        ></div>
+
     </div>
 
-    <!-- Delete Confirmation Modal -->
-    <div class="modal" id="delete-modal" hidden>
-      <div class="modal-content delete-modal-content">
-
-        <div class="modal-header">
-          <h2>Delete Task</h2>
-          <button type="button" id="close-delete-modal" aria-label="Close">×</button>
-        </div>
-
-        <div class="delete-modal-body">
-          <p>Are you sure you want to delete this task?</p>
-          <p>This action cannot be undone.</p>
-        </div>
-
-        <div class="modal-actions">
-          <button type="button" id="cancel-delete-button">Cancel</button>
-          <button type="button" id="confirm-delete-button">Delete Task</button>
-        </div>
-
-      </div>
-    </div>
-
-    <!-- Toast Notifications -->
-    <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
-
-  </div>
-
-  <script src="script.js"></script>
+    <script src="script.js"></script>
 </body>
 </html>

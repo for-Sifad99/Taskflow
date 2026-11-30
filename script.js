@@ -1,29 +1,3 @@
-
-const authScreen = document.getElementById("auth-screen");
-const workspace = document.getElementById("workspace");
-
-const loginForm = document.getElementById("login-form");
-const signupForm = document.getElementById("signup-form");
-
-const loginTab = document.getElementById("show-login");
-const signupTab = document.getElementById("show-signup");
-
-const sidebar = document.querySelector(".sidebar");
-const menuToggle = document.getElementById("menu-toggle");
-const signOutButton = document.getElementById("sign-out-button");
-
-const taskModal = document.getElementById("task-modal");
-const taskForm = document.getElementById("task-form");
-const taskModalTitle = document.getElementById("task-modal-title");
-const addTaskButton = document.getElementById("add-task-button");
-const closeTaskModalButton = document.getElementById("close-task-modal");
-const cancelTaskButton = document.getElementById("cancel-task-button");
-const taskIdInput = document.getElementById("task-id");
-const taskFormMessage = document.getElementById("task-form-message");
-
-const taskSearchInput = document.getElementById("task-search");
-const taskFilterButtons = document.querySelectorAll("[data-task-filter]");
-
 const STORAGE_KEYS = {
     users: "taskflow_users",
     currentUser: "taskflow_current_user",
@@ -37,6 +11,58 @@ let tasks = JSON.parse(localStorage.getItem(STORAGE_KEYS.tasks)) || [];
 let activeTaskFilter = "all";
 let searchQuery = "";
 let selectedTaskId = null;
+let selectedDeleteTaskId = null;
+
+const authScreen = document.getElementById("auth-screen");
+const workspace = document.getElementById("workspace");
+
+const showLoginButton = document.getElementById("show-login");
+const showSignupButton = document.getElementById("show-signup");
+const loginForm = document.getElementById("login-form");
+const signupForm = document.getElementById("signup-form");
+
+const loginMessage = document.getElementById("login-message");
+const signupMessage = document.getElementById("signup-message");
+
+const loginEmailInput = document.getElementById("login-email");
+const loginPasswordInput = document.getElementById("login-password");
+
+const signupUsernameInput = document.getElementById("signup-username");
+const signupEmailInput = document.getElementById("signup-email");
+const signupPasswordInput = document.getElementById("signup-password");
+const signupConfirmPasswordInput = document.getElementById("signup-confirm-password");
+
+const signOutButton = document.getElementById("sign-out-button");
+const menuToggle = document.getElementById("menu-toggle");
+const sidebar = document.querySelector(".sidebar");
+
+const headerUsername = document.getElementById("header-username");
+const welcomeUsername = document.getElementById("welcome-username");
+
+const taskModal = document.getElementById("task-modal");
+const taskModalTitle = document.getElementById("task-modal-title");
+const closeTaskModalButton = document.getElementById("close-task-modal");
+const taskForm = document.getElementById("task-form");
+const taskIdInput = document.getElementById("task-id");
+const taskTitleInput = document.getElementById("task-title");
+const taskDescriptionInput = document.getElementById("task-description");
+const taskStartTimeInput = document.getElementById("task-start-time");
+const taskFormMessage = document.getElementById("task-form-message");
+const cancelTaskButton = document.getElementById("cancel-task-button");
+const saveTaskButton = document.getElementById("save-task-button");
+const addTaskButton = document.getElementById("add-task-button");
+
+const deleteModal = document.getElementById("delete-modal");
+const closeDeleteModalButton = document.getElementById("close-delete-modal");
+const cancelDeleteButton = document.getElementById("cancel-delete-button");
+const confirmDeleteButton = document.getElementById("confirm-delete-button");
+
+const taskSearchInput = document.getElementById("task-search");
+const allTaskList = document.getElementById("all-task-list");
+const upcomingTaskList = document.getElementById("upcoming-task-list");
+const recentTaskList = document.getElementById("recent-task-list");
+
+const toastContainer = document.getElementById("toast-container");
 
 function saveUsers() {
     localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
@@ -50,6 +76,35 @@ function saveTasks() {
     localStorage.setItem(STORAGE_KEYS.tasks, JSON.stringify(tasks));
 }
 
+function generateId() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2);
+}
+
+function isValidEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function getInitials(name) {
+    return name
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part[0].toUpperCase())
+        .join("");
+}
+
+function formatDate(dateString) {
+    const date = new Date(dateString);
+
+    return date.toLocaleString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit"
+    });
+}
+
 function showMessage(element, message, type = "error") {
     if (!element) return;
 
@@ -57,20 +112,11 @@ function showMessage(element, message, type = "error") {
     element.className = `form-message ${type}`;
 }
 
-function clearMessage(element) {
-    if (!element) return;
-
-    element.textContent = "";
-    element.className = "form-message";
-}
-
 function showToast(message, type = "success") {
-    const toastContainer = document.getElementById("toast-container");
-
     if (!toastContainer) return;
 
     const toast = document.createElement("div");
-    toast.className = `toast toast-${type}`;
+    toast.className = `toast ${type}`;
     toast.textContent = message;
 
     toastContainer.appendChild(toast);
@@ -83,100 +129,486 @@ function showToast(message, type = "success") {
 function getCurrentUserTasks() {
     if (!currentUser) return [];
 
-    return tasks.filter(task => task.userId === currentUser.id);
-}
-
-function generateId() {
-    return Date.now().toString(36) + Math.random().toString(36).slice(2);
-}
-
-function formatDate(date) {
-    return new Date(date).toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "short",
-        day: "numeric"
-    });
-}
-
-function formatDateTime(date) {
-    return new Date(date).toLocaleString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-        hour: "numeric",
-        minute: "2-digit"
-    });
-}
-
-function getInitials(name) {
-    return name
-        .split(" ")
-        .map(part => part.charAt(0))
-        .join("")
-        .toUpperCase()
-        .slice(0, 2);
-}
-
-function isValidEmail(email) {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    return tasks.filter((task) => task.userId === currentUser.id);
 }
 
 function switchAuthTab(tab) {
-    const isLogin = tab === "login";
+    if (!loginForm || !signupForm) return;
 
-    loginTab?.classList.toggle("active", isLogin);
-    signupTab?.classList.toggle("active", !isLogin);
+    const showLogin = tab === "login";
 
-    if (loginForm) loginForm.hidden = !isLogin;
-    if (signupForm) signupForm.hidden = isLogin;
+    loginForm.hidden = !showLogin;
+    signupForm.hidden = showLogin;
 
-    clearMessage(document.getElementById("login-message"));
-    clearMessage(document.getElementById("signup-message"));
+    showLoginButton?.classList.toggle("active", showLogin);
+    showSignupButton?.classList.toggle("active", !showLogin);
+
+    showMessage(loginMessage, "");
+    showMessage(signupMessage, "");
 }
 
-loginTab?.addEventListener("click", () => {
-    switchAuthTab("login");
-});
+function showAuthScreen() {
+    if (authScreen) authScreen.hidden = false;
+    if (workspace) workspace.hidden = true;
+}
 
-signupTab?.addEventListener("click", () => {
-    switchAuthTab("signup");
-});
+function showWorkspace() {
+    if (authScreen) authScreen.hidden = true;
+    if (workspace) workspace.hidden = false;
 
-signupForm?.addEventListener("submit", function (event) {
+    updateUserInterface();
+    renderTasks();
+    updateDashboard();
+    showPage("dashboard-page");
+}
+
+function updateUserInterface() {
+    if (!currentUser) return;
+
+    if (headerUsername) {
+        headerUsername.textContent = currentUser.username;
+    }
+
+    if (welcomeUsername) {
+        welcomeUsername.textContent = currentUser.username;
+    }
+
+    const accountUsername = document.getElementById("account-username");
+    const accountEmail = document.getElementById("account-email");
+    const accountDisplayName = document.getElementById("account-display-name");
+    const accountDisplayEmail = document.getElementById("account-display-email");
+    const accountAvatar = document.getElementById("account-avatar");
+
+    if (accountUsername) accountUsername.value = currentUser.username;
+    if (accountEmail) accountEmail.value = currentUser.email;
+    if (accountDisplayName) accountDisplayName.textContent = currentUser.username;
+    if (accountDisplayEmail) accountDisplayEmail.textContent = currentUser.email;
+    if (accountAvatar) accountAvatar.textContent = getInitials(currentUser.username);
+}
+
+function showPage(pageId) {
+    document.querySelectorAll(".page").forEach((page) => {
+        page.hidden = page.id !== pageId;
+    });
+
+    document.querySelectorAll("[data-page]").forEach((link) => {
+        link.classList.toggle("active", link.dataset.page === pageId);
+    });
+
+    sidebar?.classList.remove("open");
+}
+
+function setMinimumTaskDate() {
+    if (!taskStartTimeInput) return;
+
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+
+    taskStartTimeInput.min = now.toISOString().slice(0, 16);
+}
+
+function openTaskModal() {
+    if (!taskModal || !taskForm) return;
+
+    selectedTaskId = null;
+    taskForm.reset();
+
+    if (taskIdInput) taskIdInput.value = "";
+    if (taskModalTitle) taskModalTitle.textContent = "Create New Task";
+    if (saveTaskButton) saveTaskButton.textContent = "Create Task";
+
+    showMessage(taskFormMessage, "");
+    setMinimumTaskDate();
+
+    taskModal.hidden = false;
+}
+
+function closeTaskModal() {
+    if (taskModal) taskModal.hidden = true;
+
+    selectedTaskId = null;
+    taskForm?.reset();
+    showMessage(taskFormMessage, "");
+}
+
+function editTask(taskId) {
+    const task = tasks.find((item) =>
+        item.id === taskId && item.userId === currentUser?.id
+    );
+
+    if (!task || !taskModal || !taskForm) return;
+
+    selectedTaskId = taskId;
+
+    if (taskIdInput) taskIdInput.value = task.id;
+    if (taskTitleInput) taskTitleInput.value = task.title;
+    if (taskDescriptionInput) taskDescriptionInput.value = task.description || "";
+
+    if (taskStartTimeInput) {
+        const date = new Date(task.startTime);
+        date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+        taskStartTimeInput.value = date.toISOString().slice(0, 16);
+        taskStartTimeInput.removeAttribute("min");
+    }
+
+    if (taskModalTitle) taskModalTitle.textContent = "Edit Task";
+    if (saveTaskButton) saveTaskButton.textContent = "Save Changes";
+
+    showMessage(taskFormMessage, "");
+    taskModal.hidden = false;
+}
+
+function openDeleteModal(taskId) {
+    const task = tasks.find((item) =>
+        item.id === taskId && item.userId === currentUser?.id
+    );
+
+    if (!task || !deleteModal) return;
+
+    selectedDeleteTaskId = taskId;
+    deleteModal.hidden = false;
+}
+
+function closeDeleteModal() {
+    if (deleteModal) deleteModal.hidden = true;
+
+    selectedDeleteTaskId = null;
+}
+
+function deleteSelectedTask() {
+    if (!selectedDeleteTaskId || !currentUser) return;
+
+    const taskExists = tasks.some((task) =>
+        task.id === selectedDeleteTaskId && task.userId === currentUser.id
+    );
+
+    if (!taskExists) {
+        closeDeleteModal();
+        return;
+    }
+
+    tasks = tasks.filter((task) =>
+        !(task.id === selectedDeleteTaskId && task.userId === currentUser.id)
+    );
+
+    saveTasks();
+    closeDeleteModal();
+    renderTasks();
+    updateDashboard();
+
+    showToast("Task deleted successfully.");
+}
+
+function getTaskStatus(task) {
+    return task.status || "scheduled";
+}
+
+function getStatusLabel(status) {
+    const labels = {
+        scheduled: "Scheduled",
+        progress: "In Progress",
+        completed: "Completed"
+    };
+
+    return labels[status] || "Scheduled";
+}
+
+function getNextStatus(status) {
+    if (status === "scheduled") return "progress";
+    if (status === "progress") return "completed";
+    return "scheduled";
+}
+
+function getStatusButtonText(status) {
+    if (status === "scheduled") return "Start Task";
+    if (status === "progress") return "Mark Complete";
+    return "Reopen";
+}
+
+function updateTaskStatus(taskId) {
+    const task = tasks.find((item) =>
+        item.id === taskId && item.userId === currentUser?.id
+    );
+
+    if (!task) return;
+
+    task.status = getNextStatus(getTaskStatus(task));
+
+    saveTasks();
+    renderTasks();
+    updateDashboard();
+
+    showToast("Task status updated.");
+}
+
+function createTaskCard(task) {
+    const card = document.createElement("article");
+    const status = getTaskStatus(task);
+
+    card.className = "task-card";
+
+    const details = document.createElement("div");
+    details.className = "task-card-content";
+
+    const title = document.createElement("h3");
+    title.textContent = task.title;
+
+    const description = document.createElement("p");
+    description.textContent = task.description || "No description added.";
+
+    const date = document.createElement("span");
+    date.className = "task-date";
+    date.textContent = formatDate(task.startTime);
+
+    const statusLabel = document.createElement("span");
+    statusLabel.className = `task-status ${status}`;
+    statusLabel.textContent = getStatusLabel(status);
+
+    details.append(title, description, date, statusLabel);
+
+    const actions = document.createElement("div");
+    actions.className = "task-card-actions";
+
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.className = "task-edit-button";
+    editButton.textContent = "Edit";
+    editButton.addEventListener("click", () => editTask(task.id));
+
+    const statusButton = document.createElement("button");
+    statusButton.type = "button";
+    statusButton.className = "task-status-button";
+    statusButton.textContent = getStatusButtonText(status);
+    statusButton.addEventListener("click", () => updateTaskStatus(task.id));
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "task-delete-button";
+    deleteButton.textContent = "Delete";
+    deleteButton.addEventListener("click", () => openDeleteModal(task.id));
+
+    actions.append(editButton, statusButton, deleteButton);
+    card.append(details, actions);
+
+    return card;
+}
+
+function getFilteredTasks() {
+    let filteredTasks = getCurrentUserTasks();
+
+    if (activeTaskFilter !== "all") {
+        filteredTasks = filteredTasks.filter((task) =>
+            getTaskStatus(task) === activeTaskFilter
+        );
+    }
+
+    if (searchQuery) {
+        filteredTasks = filteredTasks.filter((task) =>
+            task.title.toLowerCase().includes(searchQuery) ||
+            (task.description || "").toLowerCase().includes(searchQuery)
+        );
+    }
+
+    return filteredTasks.sort((a, b) =>
+        new Date(a.startTime) - new Date(b.startTime)
+    );
+}
+
+function renderTaskList(container, taskItems, emptyMessage) {
+    if (!container) return;
+
+    container.innerHTML = "";
+
+    if (taskItems.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty-state";
+        empty.textContent = emptyMessage;
+        container.appendChild(empty);
+        return;
+    }
+
+    taskItems.forEach((task) => {
+        container.appendChild(createTaskCard(task));
+    });
+}
+
+function renderTasks() {
+    const userTasks = getCurrentUserTasks();
+    const filteredTasks = getFilteredTasks();
+
+    renderTaskList(allTaskList, filteredTasks, "No tasks found.");
+
+    const upcomingTasks = userTasks
+        .filter((task) => getTaskStatus(task) === "scheduled")
+        .sort((a, b) => new Date(a.startTime) - new Date(b.startTime))
+        .slice(0, 4);
+
+    const recentTasks = [...userTasks]
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+        .slice(0, 4);
+
+    renderTaskList(upcomingTaskList, upcomingTasks, "No upcoming tasks.");
+    renderTaskList(recentTaskList, recentTasks, "No recent tasks.");
+
+    updateTaskCounts(userTasks);
+}
+
+function updateTaskCounts(userTasks = getCurrentUserTasks()) {
+    const scheduledCount = userTasks.filter((task) =>
+        getTaskStatus(task) === "scheduled"
+    ).length;
+
+    const progressCount = userTasks.filter((task) =>
+        getTaskStatus(task) === "progress"
+    ).length;
+
+    const completedCount = userTasks.filter((task) =>
+        getTaskStatus(task) === "completed"
+    ).length;
+
+    const allCount = userTasks.length;
+
+    const scheduledElement = document.getElementById("scheduled-count");
+    const progressElement = document.getElementById("progress-count");
+    const completedElement = document.getElementById("completed-count");
+
+    const allTabCount = document.getElementById("all-task-count");
+    const scheduledTabCount = document.getElementById("scheduled-tab-count");
+    const progressTabCount = document.getElementById("progress-tab-count");
+    const completedTabCount = document.getElementById("completed-tab-count");
+    const summary = document.getElementById("task-list-summary");
+
+    if (scheduledElement) scheduledElement.textContent = scheduledCount;
+    if (progressElement) progressElement.textContent = progressCount;
+    if (completedElement) completedElement.textContent = completedCount;
+
+    if (allTabCount) allTabCount.textContent = allCount;
+    if (scheduledTabCount) scheduledTabCount.textContent = scheduledCount;
+    if (progressTabCount) progressTabCount.textContent = progressCount;
+    if (completedTabCount) completedTabCount.textContent = completedCount;
+
+    if (summary) {
+        summary.textContent = `${getFilteredTasks().length} tasks`;
+    }
+}
+
+function updateDashboard() {
+    const dateElement = document.getElementById("current-date");
+
+    if (dateElement) {
+        dateElement.textContent = new Date().toLocaleDateString("en-US", {
+            weekday: "long",
+            month: "long",
+            day: "numeric",
+            year: "numeric"
+        });
+    }
+
+    updateTaskCounts();
+}
+
+function handleTaskFormSubmit(event) {
     event.preventDefault();
 
-    const username = document.getElementById("signup-username").value.trim();
-    const email = document.getElementById("signup-email").value.trim().toLowerCase();
-    const password = document.getElementById("signup-password").value;
-    const confirmPassword = document.getElementById("signup-confirm-password").value;
-    const message = document.getElementById("signup-message");
+    if (!currentUser) return;
 
-    clearMessage(message);
+    const title = taskTitleInput.value.trim();
+    const description = taskDescriptionInput.value.trim();
+    const startTime = taskStartTimeInput.value;
+
+    if (!title || !startTime) {
+        showMessage(taskFormMessage, "Please complete all required fields.");
+        return;
+    }
+
+    const selectedDate = new Date(startTime);
+
+    if (Number.isNaN(selectedDate.getTime())) {
+        showMessage(taskFormMessage, "Please enter a valid date and time.");
+        return;
+    }
+
+    if (selectedDate <= new Date()) {
+        showMessage(taskFormMessage, "Please choose a future date and time.");
+        return;
+    }
+
+    if (selectedTaskId) {
+        const task = tasks.find((item) =>
+            item.id === selectedTaskId && item.userId === currentUser.id
+        );
+
+        if (!task) {
+            showMessage(taskFormMessage, "Task could not be found.");
+            return;
+        }
+
+        task.title = title;
+        task.description = description;
+        task.startTime = selectedDate.toISOString();
+        task.updatedAt = new Date().toISOString();
+
+        saveTasks();
+        closeTaskModal();
+        renderTasks();
+        updateDashboard();
+
+        showToast("Task updated successfully.");
+        return;
+    }
+
+    const newTask = {
+        id: generateId(),
+        userId: currentUser.id,
+        title,
+        description,
+        startTime: selectedDate.toISOString(),
+        status: "scheduled",
+        createdAt: new Date().toISOString()
+    };
+
+    tasks.push(newTask);
+    saveTasks();
+
+    closeTaskModal();
+    renderTasks();
+    updateDashboard();
+
+    showToast("Task created successfully.");
+}
+
+function handleSignup(event) {
+    event.preventDefault();
+
+    const username = signupUsernameInput.value.trim();
+    const email = signupEmailInput.value.trim().toLowerCase();
+    const password = signupPasswordInput.value;
+    const confirmPassword = signupConfirmPasswordInput.value;
 
     if (!username || !email || !password || !confirmPassword) {
-        showMessage(message, "Please fill in all fields.");
+        showMessage(signupMessage, "Please fill in all fields.");
         return;
     }
 
     if (!isValidEmail(email)) {
-        showMessage(message, "Please enter a valid email address.");
+        showMessage(signupMessage, "Please enter a valid email address.");
         return;
     }
 
     if (password.length < 6) {
-        showMessage(message, "Password must be at least 6 characters.");
+        showMessage(signupMessage, "Password must be at least 6 characters.");
         return;
     }
 
     if (password !== confirmPassword) {
-        showMessage(message, "Passwords do not match.");
+        showMessage(signupMessage, "Passwords do not match.");
         return;
     }
 
-    const existingUser = users.find(user => user.email === email);
+    const emailExists = users.some((user) => user.email === email);
 
-    if (existingUser) {
-        showMessage(message, "An account with this email already exists.");
+    if (emailExists) {
+        showMessage(signupMessage, "An account with this email already exists.");
         return;
     }
 
@@ -189,535 +621,124 @@ signupForm?.addEventListener("submit", function (event) {
     };
 
     users.push(newUser);
+    currentUser = newUser;
+
     saveUsers();
+    saveCurrentUser();
 
     signupForm.reset();
-    switchAuthTab("login");
-
-    showMessage(
-        document.getElementById("login-message"),
-        "Account created successfully. You can now log in.",
-        "success"
-    );
-});
-
-function showWorkspace() {
-    if (authScreen) authScreen.hidden = true;
-    if (workspace) workspace.hidden = false;
-
-    const headerUsername = document.getElementById("header-username");
-    const welcomeUsername = document.getElementById("welcome-username");
-
-    if (headerUsername) {
-        headerUsername.textContent = currentUser.username;
-    }
-
-    if (welcomeUsername) {
-        welcomeUsername.textContent = currentUser.username;
-    }
-
-    renderTaskList();
+    showWorkspace();
+    showToast("Account created successfully.");
 }
 
-function showAuthScreen() {
-    if (workspace) workspace.hidden = true;
-    if (authScreen) authScreen.hidden = false;
-
-    currentUser = null;
-    localStorage.removeItem(STORAGE_KEYS.currentUser);
-
-    switchAuthTab("login");
-}
-
-loginForm?.addEventListener("submit", function (event) {
+function handleLogin(event) {
     event.preventDefault();
 
-    const email = document.getElementById("login-email").value.trim().toLowerCase();
-    const password = document.getElementById("login-password").value;
-    const message = document.getElementById("login-message");
+    const email = loginEmailInput.value.trim().toLowerCase();
+    const password = loginPasswordInput.value;
 
-    clearMessage(message);
+    if (!email || !password) {
+        showMessage(loginMessage, "Please enter your email and password.");
+        return;
+    }
 
-    const user = users.find(
-        item => item.email === email && item.password === password
+    const user = users.find((item) =>
+        item.email === email && item.password === password
     );
 
     if (!user) {
-        showMessage(message, "Invalid email or password.");
+        showMessage(loginMessage, "Invalid email or password.");
         return;
     }
 
-    currentUser = {
-        id: user.id,
-        username: user.username,
-        email: user.email,
-        createdAt: user.createdAt
-    };
-
+    currentUser = user;
     saveCurrentUser();
+
     loginForm.reset();
-
     showWorkspace();
-    navigateToPage("dashboard-page");
-
-    showToast(`Welcome back, ${currentUser.username}!`);
-});
-
-function logout() {
-    showAuthScreen();
-    showToast("You have been logged out.");
+    showToast("Welcome back!");
 }
 
-signOutButton?.addEventListener("click", logout);
+function handleLogout() {
+    currentUser = null;
+    localStorage.removeItem(STORAGE_KEYS.currentUser);
 
-function restoreSession() {
+    showAuthScreen();
+    switchAuthTab("login");
+    showToast("You have been signed out.");
+}
+
+showLoginButton?.addEventListener("click", () => switchAuthTab("login"));
+showSignupButton?.addEventListener("click", () => switchAuthTab("signup"));
+
+signupForm?.addEventListener("submit", handleSignup);
+loginForm?.addEventListener("submit", handleLogin);
+signOutButton?.addEventListener("click", handleLogout);
+
+document.querySelectorAll("[data-page]").forEach((link) => {
+    link.addEventListener("click", () => {
+        showPage(link.dataset.page);
+    });
+});
+
+menuToggle?.addEventListener("click", () => {
+    sidebar?.classList.toggle("open");
+});
+
+addTaskButton?.addEventListener("click", openTaskModal);
+closeTaskModalButton?.addEventListener("click", closeTaskModal);
+cancelTaskButton?.addEventListener("click", closeTaskModal);
+taskForm?.addEventListener("submit", handleTaskFormSubmit);
+
+closeDeleteModalButton?.addEventListener("click", closeDeleteModal);
+cancelDeleteButton?.addEventListener("click", closeDeleteModal);
+confirmDeleteButton?.addEventListener("click", deleteSelectedTask);
+
+deleteModal?.addEventListener("click", (event) => {
+    if (event.target === deleteModal) {
+        closeDeleteModal();
+    }
+});
+
+taskModal?.addEventListener("click", (event) => {
+    if (event.target === taskModal) {
+        closeTaskModal();
+    }
+});
+
+taskSearchInput?.addEventListener("input", (event) => {
+    searchQuery = event.target.value.trim().toLowerCase();
+    renderTasks();
+});
+
+document.querySelectorAll("[data-task-filter]").forEach((button) => {
+    button.addEventListener("click", () => {
+        activeTaskFilter = button.dataset.taskFilter;
+
+        document.querySelectorAll("[data-task-filter]").forEach((filter) => {
+            filter.classList.toggle("active", filter === button);
+        });
+
+        renderTasks();
+    });
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+    switchAuthTab("login");
+
     if (currentUser) {
-        showWorkspace();
-        navigateToPage("dashboard-page");
+        const savedUser = users.find((user) => user.id === currentUser.id);
+
+        if (savedUser) {
+            currentUser = savedUser;
+            saveCurrentUser();
+            showWorkspace();
+        } else {
+            currentUser = null;
+            localStorage.removeItem(STORAGE_KEYS.currentUser);
+            showAuthScreen();
+        }
     } else {
         showAuthScreen();
     }
-}
-
-function navigateToPage(pageId) {
-    const pages = document.querySelectorAll(".page");
-    const navLinks = document.querySelectorAll(".sidebar-nav a[data-page]");
-
-    pages.forEach(page => {
-        page.classList.toggle("active", page.id === pageId);
-    });
-
-    navLinks.forEach(link => {
-        link.classList.toggle("active", link.dataset.page === pageId);
-    });
-
-    if (pageId === "tasks-page") {
-        renderTaskList();
-    }
-
-    if (window.innerWidth <= 768) {
-        sidebar?.classList.remove("open");
-    }
-}
-
-document.querySelectorAll(".sidebar-nav a[data-page]").forEach(link => {
-    link.addEventListener("click", function (event) {
-        event.preventDefault();
-        navigateToPage(this.dataset.page);
-    });
-});
-
-function toggleSidebar() {
-    sidebar?.classList.toggle("open");
-}
-
-menuToggle?.addEventListener("click", function (event) {
-    event.stopPropagation();
-    toggleSidebar();
-});
-
-document.addEventListener("click", function (event) {
-    if (
-        window.innerWidth <= 768 &&
-        sidebar &&
-        menuToggle &&
-        !sidebar.contains(event.target) &&
-        !menuToggle.contains(event.target)
-    ) {
-        sidebar.classList.remove("open");
-    }
-});
-
-window.addEventListener("resize", function () {
-    if (window.innerWidth > 768) {
-        sidebar?.classList.remove("open");
-    }
-});
-
-// Task modal
-
-function openTaskModal() {
-    if (!taskModal) return;
-
-    taskForm?.reset();
-
-    selectedTaskId = null;
-
-    if (taskIdInput) {
-        taskIdInput.value = "";
-    }
-
-    if (taskModalTitle) {
-        taskModalTitle.textContent = "Add New Task";
-    }
-
-    clearMessage(taskFormMessage);
-    setMinimumTaskDate();
-
-    taskModal.hidden = false;
-}
-
-function closeTaskModal() {
-    if (!taskModal) return;
-
-    taskModal.hidden = true;
-    taskForm?.reset();
-
-    selectedTaskId = null;
-
-    if (taskIdInput) {
-        taskIdInput.value = "";
-    }
-
-    clearMessage(taskFormMessage);
-}
-
-function setMinimumTaskDate() {
-    const startTimeInput = document.getElementById("task-start-time");
-
-    if (!startTimeInput) return;
-
-    const now = new Date();
-    const localDateTime = new Date(
-        now.getTime() - now.getTimezoneOffset() * 60000
-    ).toISOString().slice(0, 16);
-
-    startTimeInput.min = localDateTime;
-}
-
-addTaskButton?.addEventListener("click", openTaskModal);
-
-closeTaskModalButton?.addEventListener("click", closeTaskModal);
-
-cancelTaskButton?.addEventListener("click", closeTaskModal);
-
-// Create and edit tasks
-
-function editTask(taskId) {
-    const task = tasks.find(
-        item => item.id === taskId && item.userId === currentUser?.id
-    );
-
-    if (!task) return;
-
-    selectedTaskId = task.id;
-
-    taskForm?.reset();
-
-    if (taskIdInput) {
-        taskIdInput.value = task.id;
-    }
-
-    document.getElementById("task-title").value = task.title;
-    document.getElementById("task-description").value = task.description || "";
-
-    const startTimeInput = document.getElementById("task-start-time");
-
-    if (startTimeInput) {
-        const localDateTime = new Date(
-            new Date(task.startTime).getTime() -
-            new Date(task.startTime).getTimezoneOffset() * 60000
-        ).toISOString().slice(0, 16);
-
-        startTimeInput.value = localDateTime;
-    }
-
-    if (taskModalTitle) {
-        taskModalTitle.textContent = "Edit Task";
-    }
-
-    clearMessage(taskFormMessage);
-    setMinimumTaskDate();
-
-    if (startTimeInput) {
-        startTimeInput.min = "";
-    }
-
-    taskModal.hidden = false;
-}
-
-taskForm?.addEventListener("submit", function (event) {
-    event.preventDefault();
-
-    clearMessage(taskFormMessage);
-
-    if (!currentUser) {
-        showMessage(taskFormMessage, "Please log in before creating a task.");
-        return;
-    }
-
-    const title = document.getElementById("task-title").value.trim();
-    const description = document.getElementById("task-description").value.trim();
-    const startTime = document.getElementById("task-start-time").value;
-
-    if (!title) {
-        showMessage(taskFormMessage, "Please enter a task title.");
-        return;
-    }
-
-    if (!startTime) {
-        showMessage(taskFormMessage, "Please select a scheduled date and time.");
-        return;
-    }
-
-    const scheduledDate = new Date(startTime);
-
-    if (Number.isNaN(scheduledDate.getTime())) {
-        showMessage(taskFormMessage, "Please enter a valid date and time.");
-        return;
-    }
-
-    if (scheduledDate.getTime() <= Date.now()) {
-        showMessage(taskFormMessage, "Please select a future date and time.");
-        return;
-    }
-
-    if (selectedTaskId) {
-        const task = tasks.find(
-            item => item.id === selectedTaskId && item.userId === currentUser.id
-        );
-
-        if (!task) {
-            showMessage(taskFormMessage, "Task could not be found.");
-            return;
-        }
-
-        task.title = title;
-        task.description = description;
-        task.startTime = scheduledDate.toISOString();
-        task.updatedAt = new Date().toISOString();
-
-        saveTasks();
-        renderTaskList();
-        closeTaskModal();
-
-        showToast("Task updated successfully.");
-        return;
-    }
-
-    const newTask = {
-        id: generateId(),
-        userId: currentUser.id,
-        title,
-        description,
-        startTime: scheduledDate.toISOString(),
-        status: "scheduled",
-        createdAt: new Date().toISOString()
-    };
-
-    tasks.push(newTask);
-    saveTasks();
-
-    renderTaskList();
-    closeTaskModal();
-
-    showToast("Task created successfully.");
-});
-
-// Task search and filters
-
-taskSearchInput?.addEventListener("input", function () {
-    searchQuery = this.value.trim().toLowerCase();
-    renderTaskList();
-});
-
-taskFilterButtons.forEach(button => {
-    button.addEventListener("click", function () {
-        activeTaskFilter = this.dataset.taskFilter;
-
-        taskFilterButtons.forEach(filterButton => {
-            filterButton.classList.toggle(
-                "active",
-                filterButton.dataset.taskFilter === activeTaskFilter
-            );
-        });
-
-        renderTaskList();
-    });
-});
-
-// Task status updates
-
-function updateTaskStatus(taskId, newStatus) {
-    const task = tasks.find(
-        item => item.id === taskId && item.userId === currentUser?.id
-    );
-
-    if (!task) return;
-
-    task.status = newStatus;
-    task.updatedAt = new Date().toISOString();
-
-    saveTasks();
-    renderTaskList();
-
-    showToast(`Task marked as ${getTaskStatusLabel(newStatus)}.`);
-}
-
-function createStatusButton(task) {
-    const button = document.createElement("button");
-    button.type = "button";
-
-    if (task.status === "scheduled") {
-        button.className = "task-complete-button";
-        button.textContent = "Start Task";
-
-        button.addEventListener("click", () => {
-            updateTaskStatus(task.id, "progress");
-        });
-    } else if (task.status === "progress") {
-        button.className = "task-complete-button";
-        button.textContent = "Mark Complete";
-
-        button.addEventListener("click", () => {
-            updateTaskStatus(task.id, "completed");
-        });
-    } else {
-        button.className = "task-edit-button";
-        button.textContent = "Reopen Task";
-
-        button.addEventListener("click", () => {
-            updateTaskStatus(task.id, "scheduled");
-        });
-    }
-
-    return button;
-}
-
-// Render tasks
-
-function renderTaskList() {
-    const taskList = document.getElementById("all-task-list");
-    const taskSummary = document.getElementById("task-list-summary");
-
-    if (!taskList) return;
-
-    taskList.replaceChildren();
-
-    const userTasks = getCurrentUserTasks();
-
-    updateTaskFilterCounts(userTasks);
-
-    const filteredTasks = userTasks.filter(task => {
-        const matchesFilter =
-            activeTaskFilter === "all" ||
-            task.status === activeTaskFilter;
-
-        const matchesSearch =
-            task.title.toLowerCase().includes(searchQuery) ||
-            (task.description || "").toLowerCase().includes(searchQuery);
-
-        return matchesFilter && matchesSearch;
-    });
-
-    if (taskSummary) {
-        taskSummary.textContent = `${filteredTasks.length} ${
-            filteredTasks.length === 1 ? "task" : "tasks"
-        }`;
-    }
-
-    if (filteredTasks.length === 0) {
-        const emptyMessage = document.createElement("div");
-        emptyMessage.className = "task-empty";
-
-        if (userTasks.length === 0) {
-            emptyMessage.textContent =
-                "No tasks yet. Create your first task to get started.";
-        } else {
-            emptyMessage.textContent =
-                "No tasks found. Try another search or filter.";
-        }
-
-        taskList.appendChild(emptyMessage);
-        return;
-    }
-
-    filteredTasks.sort(
-        (a, b) => new Date(a.startTime) - new Date(b.startTime)
-    );
-
-    filteredTasks.forEach(task => {
-        const card = document.createElement("article");
-        card.className = "task-card";
-
-        const content = document.createElement("div");
-        content.className = "task-card-content";
-
-        const title = document.createElement("h3");
-        title.className = "task-card-title";
-        title.textContent = task.title;
-
-        const description = document.createElement("p");
-        description.className = "task-card-description";
-        description.textContent = task.description || "No description provided.";
-
-        const footer = document.createElement("div");
-        footer.className = "task-card-footer";
-
-        const date = document.createElement("span");
-        date.className = "task-card-date";
-        date.textContent = formatDateTime(task.startTime);
-
-        const status = document.createElement("span");
-        status.className = `task-status ${task.status}`;
-        status.textContent = getTaskStatusLabel(task.status);
-
-        const actions = document.createElement("div");
-        actions.className = "task-card-actions";
-
-        const editButton = document.createElement("button");
-        editButton.type = "button";
-        editButton.className = "task-edit-button";
-        editButton.textContent = "Edit";
-        editButton.addEventListener("click", () => {
-            editTask(task.id);
-        });
-
-        const statusButton = createStatusButton(task);
-
-        actions.append(editButton, statusButton);
-
-        content.append(title, description);
-        footer.append(date, status);
-        card.append(content, footer, actions);
-
-        taskList.appendChild(card);
-    });
-}
-
-function updateTaskFilterCounts(userTasks) {
-    const counts = {
-        all: userTasks.length,
-        scheduled: userTasks.filter(task => task.status === "scheduled").length,
-        progress: userTasks.filter(task => task.status === "progress").length,
-        completed: userTasks.filter(task => task.status === "completed").length
-    };
-
-    const countElements = {
-        all: document.getElementById("all-task-count"),
-        scheduled: document.getElementById("scheduled-tab-count"),
-        progress: document.getElementById("progress-tab-count"),
-        completed: document.getElementById("completed-tab-count")
-    };
-
-    Object.keys(counts).forEach(status => {
-        if (countElements[status]) {
-            countElements[status].textContent = counts[status];
-        }
-    });
-}
-
-function getTaskStatusLabel(status) {
-    const labels = {
-        scheduled: "Scheduled",
-        progress: "In Progress",
-        completed: "Completed"
-    };
-
-    return labels[status] || "Scheduled";
-}
-
-document.addEventListener("DOMContentLoaded", function () {
-    switchAuthTab("login");
-    restoreSession();
 });

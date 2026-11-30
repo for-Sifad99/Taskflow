@@ -350,7 +350,15 @@ function updateTaskStatus(taskId) {
 
     if (!task) return;
 
-    task.status = getNextStatus(getTaskStatus(task));
+    const nextStatus = getNextStatus(getTaskStatus(task));
+
+    task.status = nextStatus;
+
+    if (nextStatus === "completed") {
+        task.completedAt = new Date().toISOString();
+    } else {
+        delete task.completedAt;
+    }
 
     saveTasks();
     renderTasks();
@@ -377,13 +385,21 @@ function createTaskCard(task) {
 
     const date = document.createElement("span");
     date.className = "task-date";
-    date.textContent = formatDate(task.startTime);
+    date.textContent = `Scheduled: ${formatDate(task.startTime)}`;
 
     const statusLabel = document.createElement("span");
     statusLabel.className = `task-status ${status}`;
     statusLabel.textContent = getStatusLabel(status);
 
     details.append(title, description, date, statusLabel);
+
+    if (status === "completed" && task.completedAt) {
+        const completedDate = document.createElement("span");
+        completedDate.className = "task-completed-date";
+        completedDate.textContent = `Completed: ${formatDate(task.completedAt)}`;
+
+        details.appendChild(completedDate);
+    }
 
     const actions = document.createElement("div");
     actions.className = "task-card-actions";

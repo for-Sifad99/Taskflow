@@ -140,16 +140,65 @@ function showWorkspace() {
     workspace.hidden = false;
 
     const usernameElement = document.getElementById("header-username");
+    const welcomeElement = document.getElementById("welcome-username");
 
     if (usernameElement && currentUser) {
         usernameElement.textContent = currentUser.username;
     }
 
-    const welcomeElement = document.getElementById("welcome-username");
-
     if (welcomeElement && currentUser) {
         welcomeElement.textContent = currentUser.username;
     }
+}
+
+function showAuthScreen() {
+    workspace.hidden = true;
+    authScreen.hidden = false;
+
+    loginForm.reset();
+    signupForm.reset();
+
+    switchAuthTab("login");
+}
+
+function logout() {
+    currentUser = null;
+
+    localStorage.removeItem(STORAGE_KEYS.currentUser);
+
+    showAuthScreen();
+
+    if (sidebar) {
+        sidebar.classList.remove("open");
+    }
+
+    showToast("You have been logged out.");
+}
+
+function restoreSession() {
+    if (!currentUser) {
+        showAuthScreen();
+        return;
+    }
+
+    const savedUser = users.find(user => user.id === currentUser.id);
+
+    if (!savedUser) {
+        currentUser = null;
+        localStorage.removeItem(STORAGE_KEYS.currentUser);
+        showAuthScreen();
+        return;
+    }
+
+    currentUser = {
+        id: savedUser.id,
+        username: savedUser.username,
+        email: savedUser.email,
+        createdAt: savedUser.createdAt
+    };
+
+    saveCurrentUser();
+    showWorkspace();
 }
 
 showLoginButton.addEventListener("click", () => {
@@ -257,8 +306,11 @@ loginForm.addEventListener("submit", event => {
     showToast("Welcome back, " + currentUser.username + "!");
 });
 
+signOutButton.addEventListener("click", logout);
+
 document.addEventListener("DOMContentLoaded", () => {
     switchAuthTab("login");
+    restoreSession();
 
     console.log("TaskFlow application initialized.");
 });

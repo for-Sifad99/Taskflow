@@ -227,6 +227,42 @@ function navigateToPage(pageId) {
     }
 }
 
+function toggleSidebar() {
+    if (!sidebar) return;
+
+    sidebar.classList.toggle("open");
+}
+
+if (menuToggle) {
+    menuToggle.addEventListener("click", event => {
+        event.stopPropagation();
+        toggleSidebar();
+    });
+}
+
+document.addEventListener("click", event => {
+    if (!sidebar || !menuToggle) return;
+
+    const isMobile = window.innerWidth <= 768;
+    const clickedInsideSidebar = sidebar.contains(event.target);
+    const clickedMenuButton = menuToggle.contains(event.target);
+
+    if (
+        isMobile &&
+        sidebar.classList.contains("open") &&
+        !clickedInsideSidebar &&
+        !clickedMenuButton
+    ) {
+        sidebar.classList.remove("open");
+    }
+});
+
+window.addEventListener("resize", () => {
+    if (window.innerWidth > 768 && sidebar) {
+        sidebar.classList.remove("open");
+    }
+});
+
 const navigationLinks = document.querySelectorAll(".sidebar-nav a");
 
 navigationLinks.forEach(link => {

@@ -135,6 +135,23 @@ function switchAuthTab(tab) {
     clearMessage(signupMessage);
 }
 
+function showWorkspace() {
+    authScreen.hidden = true;
+    workspace.hidden = false;
+
+    const usernameElement = document.getElementById("header-username");
+
+    if (usernameElement && currentUser) {
+        usernameElement.textContent = currentUser.username;
+    }
+
+    const welcomeElement = document.getElementById("welcome-username");
+
+    if (welcomeElement && currentUser) {
+        welcomeElement.textContent = currentUser.username;
+    }
+}
+
 showLoginButton.addEventListener("click", () => {
     switchAuthTab("login");
 });
@@ -193,18 +210,51 @@ signupForm.addEventListener("submit", event => {
 
     signupForm.reset();
 
+    switchAuthTab("login");
+
     showMessage(
-        signupMessage,
+        loginMessage,
         "Account created successfully. Please log in.",
         "#62d6a7"
     );
+});
 
-    switchAuthTab("login");
-    showMessage(
-        loginMessage,
-        "Your account is ready. Please log in.",
-        "#62d6a7"
-    );
+loginForm.addEventListener("submit", event => {
+    event.preventDefault();
+
+    const email = document.getElementById("login-email").value.trim().toLowerCase();
+    const password = document.getElementById("login-password").value;
+
+    clearMessage(loginMessage);
+
+    if (!email || !password) {
+        showMessage(loginMessage, "Please enter your email and password.");
+        return;
+    }
+
+    const user = users.find(account => {
+        return account.email === email && account.password === password;
+    });
+
+    if (!user) {
+        showMessage(loginMessage, "Invalid email or password.");
+        return;
+    }
+
+    currentUser = {
+        id: user.id,
+        username: user.username,
+        email: user.email,
+        createdAt: user.createdAt
+    };
+
+    saveCurrentUser();
+
+    loginForm.reset();
+
+    showWorkspace();
+
+    showToast("Welcome back, " + currentUser.username + "!");
 });
 
 document.addEventListener("DOMContentLoaded", () => {

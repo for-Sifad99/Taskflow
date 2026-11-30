@@ -315,8 +315,6 @@ window.addEventListener("resize", function () {
     }
 });
 
-// Task modal controls
-
 function openTaskModal() {
     if (!taskModal) return;
 
@@ -331,6 +329,7 @@ function openTaskModal() {
     }
 
     clearMessage(taskFormMessage);
+    setMinimumTaskDate();
 
     taskModal.hidden = false;
 }
@@ -348,11 +347,79 @@ function closeTaskModal() {
     clearMessage(taskFormMessage);
 }
 
+function setMinimumTaskDate() {
+    const startTimeInput = document.getElementById("task-start-time");
+
+    if (!startTimeInput) return;
+
+    const now = new Date();
+    const localDateTime = new Date(
+        now.getTime() - now.getTimezoneOffset() * 60000
+    ).toISOString().slice(0, 16);
+
+    startTimeInput.min = localDateTime;
+}
+
 addTaskButton?.addEventListener("click", openTaskModal);
 
 closeTaskModalButton?.addEventListener("click", closeTaskModal);
 
 cancelTaskButton?.addEventListener("click", closeTaskModal);
+
+// Task form validation and creation
+
+taskForm?.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    clearMessage(taskFormMessage);
+
+    if (!currentUser) {
+        showMessage(taskFormMessage, "Please log in before creating a task.");
+        return;
+    }
+
+    const title = document.getElementById("task-title").value.trim();
+    const description = document.getElementById("task-description").value.trim();
+    const startTime = document.getElementById("task-start-time").value;
+
+    if (!title) {
+        showMessage(taskFormMessage, "Please enter a task title.");
+        return;
+    }
+
+    if (!startTime) {
+        showMessage(taskFormMessage, "Please select a scheduled date and time.");
+        return;
+    }
+
+    const scheduledDate = new Date(startTime);
+
+    if (Number.isNaN(scheduledDate.getTime())) {
+        showMessage(taskFormMessage, "Please enter a valid date and time.");
+        return;
+    }
+
+    if (scheduledDate.getTime() <= Date.now()) {
+        showMessage(taskFormMessage, "Please select a future date and time.");
+        return;
+    }
+
+    const newTask = {
+        id: generateId(),
+        userId: currentUser.id,
+        title,
+        description,
+        startTime: scheduledDate.toISOString(),
+        status: "scheduled",
+        createdAt: new Date().toISOString()
+    };
+
+    tasks.push(newTask);
+    saveTasks();
+
+    closeTaskModal();
+    showToast("Task created successfully.");
+});
 
 document.addEventListener("DOMContentLoaded", function () {
     switchAuthTab("login");

@@ -1,23 +1,42 @@
+
 const STORAGE_KEYS = {
     users: "taskflow_users",
     currentUser: "taskflow_current_user",
     tasks: "taskflow_tasks"
 };
 
-let users = JSON.parse(localStorage.getItem(STORAGE_KEYS.users)) || [];
-let currentUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.currentUser)) || null;
-let tasks = JSON.parse(localStorage.getItem(STORAGE_KEYS.tasks)) || [];
+// Load saved data
+function readStorage(key, fallback) {
+    try {
+        const data = localStorage.getItem(key);
+        return data ? JSON.parse(data) : fallback;
+    } catch (error) {
+        console.error(`Storage error (${key}):`, error);
+        return fallback;
+    }
+}
+
+let users = readStorage(STORAGE_KEYS.users, []);
+let currentUser = readStorage(STORAGE_KEYS.currentUser, null);
+let tasks = readStorage(STORAGE_KEYS.tasks, []);
+
+if (!Array.isArray(users)) users = [];
+if (!Array.isArray(tasks)) tasks = [];
 
 let activeTaskFilter = "all";
 let searchQuery = "";
 let selectedTaskId = null;
 let selectedDeleteTaskId = null;
+let taskModalPreviousFocus = null;
+let deleteModalPreviousFocus = null;
 
+// Main elements
 const authScreen = document.getElementById("auth-screen");
 const workspace = document.getElementById("workspace");
 
 const showLoginButton = document.getElementById("show-login");
 const showSignupButton = document.getElementById("show-signup");
+
 const loginForm = document.getElementById("login-form");
 const signupForm = document.getElementById("signup-form");
 
@@ -30,7 +49,9 @@ const loginPasswordInput = document.getElementById("login-password");
 const signupUsernameInput = document.getElementById("signup-username");
 const signupEmailInput = document.getElementById("signup-email");
 const signupPasswordInput = document.getElementById("signup-password");
-const signupConfirmPasswordInput = document.getElementById("signup-confirm-password");
+const signupConfirmPasswordInput = document.getElementById(
+    "signup-confirm-password"
+);
 
 const signOutButton = document.getElementById("sign-out-button");
 const menuToggle = document.getElementById("menu-toggle");
@@ -38,15 +59,22 @@ const sidebar = document.querySelector(".sidebar");
 
 const headerUsername = document.getElementById("header-username");
 const welcomeUsername = document.getElementById("welcome-username");
+const sidebarUsername = document.getElementById("sidebar-username");
+const sidebarUserAvatar = document.getElementById("sidebar-user-avatar");
+const headerAvatar = document.getElementById("header-avatar");
+const headerPageTitle = document.getElementById("header-page-title");
 
+// Task elements
 const taskModal = document.getElementById("task-modal");
 const taskModalTitle = document.getElementById("task-modal-title");
 const closeTaskModalButton = document.getElementById("close-task-modal");
 const taskForm = document.getElementById("task-form");
+
 const taskIdInput = document.getElementById("task-id");
 const taskTitleInput = document.getElementById("task-title");
 const taskDescriptionInput = document.getElementById("task-description");
 const taskStartTimeInput = document.getElementById("task-start-time");
+
 const taskFormMessage = document.getElementById("task-form-message");
 const cancelTaskButton = document.getElementById("cancel-task-button");
 const saveTaskButton = document.getElementById("save-task-button");
@@ -64,24 +92,60 @@ const recentTaskList = document.getElementById("recent-task-list");
 
 const toastContainer = document.getElementById("toast-container");
 
+// Account elements
 const accountForm = document.getElementById("account-form");
 const accountUsernameInput = document.getElementById("account-username");
 const accountEmailInput = document.getElementById("account-email");
 const accountMessage = document.getElementById("account-message");
 
+// Save data
 function saveUsers() {
-    localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
+    try {
+        localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
+        return true;
+    } catch (error) {
+        console.error("Could not save users:", error);
+        showToast("Could not save account information.", "error");
+        return false;
+    }
 }
 
 function saveCurrentUser() {
-    localStorage.setItem(STORAGE_KEYS.currentUser, JSON.stringify(currentUser));
+    try {
+        if (currentUser) {
+            localStorage.setItem(
+                STORAGE_KEYS.currentUser,
+                JSON.stringify(currentUser)
+            );
+        } else {
+            localStorage.removeItem(STORAGE_KEYS.currentUser);
+        }
+
+        return true;
+    } catch (error) {
+        console.error("Could not save session:", error);
+        showToast("Could not save your session.", "error");
+        return false;
+    }
 }
 
 function saveTasks() {
-    localStorage.setItem(STORAGE_KEYS.tasks, JSON.stringify(tasks));
+    try {
+        localStorage.setItem(STORAGE_KEYS.tasks, JSON.stringify(tasks));
+        return true;
+    } catch (error) {
+        console.error("Could not save tasks:", error);
+        showToast("Could not save tasks. Storage may be full.", "error");
+        return false;
+    }
 }
 
+// Common helpers
 function generateId() {
+    if (window.crypto?.randomUUID) {
+        return window.crypto.randomUUID();
+    }
+
     return Date.now().toString(36) + Math.random().toString(36).slice(2);
 }
 
@@ -89,19 +153,39 @@ function isValidEmail(email) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
-function getInitials(name) {
-    return name.trim().split(/\s+/).slice(0, 2)
-        .map((part) => part[0].toUpperCase()).join("");
+function getInitials(name = "") {
+    return name.trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(part => part[0].toUpperCase())
+        .join("");
 }
 
 function formatDate(dateString) {
-    return new Date(dateString).toLocaleString("en-US", {
+    const date = new Date(dateString);
+
+    if (Number.isNaN(date.getTime())) {
+        return "Invalid date";
+    }
+
+    return date.toLocaleString("en-US", {
         month: "short",
         day: "numeric",
         year: "numeric",
         hour: "numeric",
         minute: "2-digit"
     });
+}
+
+function toLocalDateTimeValue(dateString) {
+    const date = new Date(dateString);
+
+    if (Number.isNaN(date.getTime())) return "";
+
+    date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+
+    return date.toISOString().slice(0, 16);
 }
 
 function showMessage(element, message, type = "error") {
@@ -119,15 +203,37 @@ function showToast(message, type = "success") {
     toast.textContent = message;
 
     toastContainer.appendChild(toast);
-    setTimeout(() => toast.remove(), 3000);
+
+    window.setTimeout(() => {
+        toast.remove();
+    }, 3000);
 }
 
 function getCurrentUserTasks() {
     if (!currentUser) return [];
 
-    return tasks.filter((task) => task.userId === currentUser.id);
+    return tasks.filter(task => task.userId === currentUser.id);
 }
 
+function getTaskStatus(task) {
+    const validStatuses = ["scheduled", "progress", "completed"];
+
+    return validStatuses.includes(task.status)
+        ? task.status
+        : "scheduled";
+}
+
+function isValidTask(task) {
+    return (
+        task &&
+        typeof task.id === "string" &&
+        typeof task.userId === "string" &&
+        typeof task.title === "string" &&
+        typeof task.startTime === "string"
+    );
+}
+
+// Authentication
 function switchAuthTab(tab) {
     if (!loginForm || !signupForm) return;
 
@@ -139,6 +245,9 @@ function switchAuthTab(tab) {
     showLoginButton?.classList.toggle("active", showLogin);
     showSignupButton?.classList.toggle("active", !showLogin);
 
+    showLoginButton?.setAttribute("aria-selected", String(showLogin));
+    showSignupButton?.setAttribute("aria-selected", String(!showLogin));
+
     showMessage(loginMessage, "");
     showMessage(signupMessage, "");
 }
@@ -146,6 +255,8 @@ function switchAuthTab(tab) {
 function showAuthScreen() {
     if (authScreen) authScreen.hidden = false;
     if (workspace) workspace.hidden = true;
+
+    sidebar?.classList.remove("open");
 }
 
 function showWorkspace() {
@@ -158,11 +269,127 @@ function showWorkspace() {
     showPage("dashboard-page");
 }
 
+function handleSignup(event) {
+    event.preventDefault();
+
+    const username = signupUsernameInput.value.trim();
+    const email = signupEmailInput.value.trim().toLowerCase();
+    const password = signupPasswordInput.value;
+    const confirmPassword = signupConfirmPasswordInput.value;
+
+    if (!username || !email || !password || !confirmPassword) {
+        showMessage(signupMessage, "Please fill in all fields.");
+        return;
+    }
+
+    if (!isValidEmail(email)) {
+        showMessage(signupMessage, "Please enter a valid email address.");
+        return;
+    }
+
+    if (password.length < 6) {
+        showMessage(signupMessage, "Password must be at least 6 characters.");
+        return;
+    }
+
+    if (password !== confirmPassword) {
+        showMessage(signupMessage, "Passwords do not match.");
+        return;
+    }
+
+    if (users.some(user => user.email.toLowerCase() === email)) {
+        showMessage(signupMessage, "An account with this email already exists.");
+        return;
+    }
+
+    const newUser = {
+        id: generateId(),
+        username,
+        email,
+        password,
+        createdAt: new Date().toISOString()
+    };
+
+    users.push(newUser);
+
+    if (!saveUsers()) {
+        users = users.filter(user => user.id !== newUser.id);
+        return;
+    }
+
+    currentUser = newUser;
+
+    if (!saveCurrentUser()) {
+        currentUser = null;
+        users = users.filter(user => user.id !== newUser.id);
+        saveUsers();
+        return;
+    }
+
+    signupForm.reset();
+    showWorkspace();
+    showToast("Account created successfully.");
+}
+
+function handleLogin(event) {
+    event.preventDefault();
+
+    const email = loginEmailInput.value.trim().toLowerCase();
+    const password = loginPasswordInput.value;
+
+    if (!email || !password) {
+        showMessage(loginMessage, "Please enter your email and password.");
+        return;
+    }
+
+    const user = users.find(item =>
+        item.email.toLowerCase() === email &&
+        item.password === password
+    );
+
+    if (!user) {
+        showMessage(loginMessage, "Invalid email or password.");
+        return;
+    }
+
+    currentUser = user;
+
+    if (!saveCurrentUser()) {
+        currentUser = null;
+        return;
+    }
+
+    loginForm.reset();
+    showWorkspace();
+    showToast("Welcome back!");
+}
+
+function handleLogout() {
+    currentUser = null;
+    saveCurrentUser();
+
+    closeTaskModal();
+    closeDeleteModal();
+
+    showAuthScreen();
+    switchAuthTab("login");
+
+    showToast("You have been signed out.");
+}
+
+// User information
 function updateUserInterface() {
     if (!currentUser) return;
 
-    if (headerUsername) headerUsername.textContent = currentUser.username;
-    if (welcomeUsername) welcomeUsername.textContent = currentUser.username;
+    const username = currentUser.username;
+    const initials = getInitials(username);
+
+    if (headerUsername) headerUsername.textContent = username;
+    if (welcomeUsername) welcomeUsername.textContent = username;
+    if (sidebarUsername) sidebarUsername.textContent = username;
+
+    if (sidebarUserAvatar) sidebarUserAvatar.textContent = initials;
+    if (headerAvatar) headerAvatar.textContent = initials;
 
     const accountDisplayName = document.getElementById("account-display-name");
     const accountDisplayEmail = document.getElementById("account-display-email");
@@ -170,20 +397,12 @@ function updateUserInterface() {
     const accountCreatedDate = document.getElementById("account-created-date");
     const accountTotalTasks = document.getElementById("account-total-tasks");
 
-    if (accountUsernameInput) accountUsernameInput.value = currentUser.username;
+    if (accountUsernameInput) accountUsernameInput.value = username;
     if (accountEmailInput) accountEmailInput.value = currentUser.email;
 
-    if (accountDisplayName) {
-        accountDisplayName.textContent = currentUser.username;
-    }
-
-    if (accountDisplayEmail) {
-        accountDisplayEmail.textContent = currentUser.email;
-    }
-
-    if (accountAvatar) {
-        accountAvatar.textContent = getInitials(currentUser.username);
-    }
+    if (accountDisplayName) accountDisplayName.textContent = username;
+    if (accountDisplayEmail) accountDisplayEmail.textContent = currentUser.email;
+    if (accountAvatar) accountAvatar.textContent = initials;
 
     if (accountCreatedDate && currentUser.createdAt) {
         accountCreatedDate.textContent = new Date(
@@ -200,18 +419,43 @@ function updateUserInterface() {
     }
 }
 
+// Page navigation
 function showPage(pageId) {
-    document.querySelectorAll(".page").forEach((page) => {
+    const targetPage = document.getElementById(pageId);
+
+    if (!targetPage || !targetPage.classList.contains("page")) return;
+
+    document.querySelectorAll(".page").forEach(page => {
         page.hidden = page.id !== pageId;
     });
 
-    document.querySelectorAll("[data-page]").forEach((link) => {
-        link.classList.toggle("active", link.dataset.page === pageId);
+    document.querySelectorAll("[data-page]").forEach(link => {
+        const isActive = link.dataset.page === pageId;
+
+        link.classList.toggle("active", isActive);
+
+        if (isActive) {
+            link.setAttribute("aria-current", "page");
+        } else {
+            link.removeAttribute("aria-current");
+        }
     });
 
+    const pageTitles = {
+        "dashboard-page": "Dashboard",
+        "tasks-page": "My Tasks",
+        "account-page": "Account"
+    };
+
+    if (headerPageTitle) {
+        headerPageTitle.textContent = pageTitles[pageId] || "TaskFlow";
+    }
+
     sidebar?.classList.remove("open");
+    menuToggle?.setAttribute("aria-expanded", "false");
 }
 
+// Task modal
 function setMinimumTaskDate() {
     if (!taskStartTimeInput) return;
 
@@ -224,6 +468,8 @@ function setMinimumTaskDate() {
 function openTaskModal() {
     if (!taskModal || !taskForm) return;
 
+    taskModalPreviousFocus = document.activeElement;
+
     selectedTaskId = null;
     taskForm.reset();
 
@@ -235,23 +481,33 @@ function openTaskModal() {
     setMinimumTaskDate();
 
     taskModal.hidden = false;
+    taskTitleInput?.focus();
 }
 
 function closeTaskModal() {
-    if (taskModal) taskModal.hidden = true;
+    if (!taskModal) return;
 
+    taskModal.hidden = true;
     selectedTaskId = null;
+
     taskForm?.reset();
     showMessage(taskFormMessage, "");
+
+    if (taskModalPreviousFocus?.isConnected) {
+        taskModalPreviousFocus.focus();
+    }
+
+    taskModalPreviousFocus = null;
 }
 
 function editTask(taskId) {
-    const task = tasks.find((item) =>
+    const task = tasks.find(item =>
         item.id === taskId && item.userId === currentUser?.id
     );
 
     if (!task || !taskModal || !taskForm) return;
 
+    taskModalPreviousFocus = document.activeElement;
     selectedTaskId = taskId;
 
     if (taskIdInput) taskIdInput.value = task.id;
@@ -261,9 +517,7 @@ function editTask(taskId) {
     }
 
     if (taskStartTimeInput) {
-        const date = new Date(task.startTime);
-        date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
-        taskStartTimeInput.value = date.toISOString().slice(0, 16);
+        taskStartTimeInput.value = toLocalDateTimeValue(task.startTime);
         taskStartTimeInput.removeAttribute("min");
     }
 
@@ -271,30 +525,45 @@ function editTask(taskId) {
     if (saveTaskButton) saveTaskButton.textContent = "Save Changes";
 
     showMessage(taskFormMessage, "");
+
     taskModal.hidden = false;
+    taskTitleInput?.focus();
 }
 
+// Task deletion
 function openDeleteModal(taskId) {
-    const task = tasks.find((item) =>
+    const task = tasks.find(item =>
         item.id === taskId && item.userId === currentUser?.id
     );
 
     if (!task || !deleteModal) return;
 
+    deleteModalPreviousFocus = document.activeElement;
     selectedDeleteTaskId = taskId;
+
     deleteModal.hidden = false;
+    confirmDeleteButton?.focus();
 }
 
 function closeDeleteModal() {
-    if (deleteModal) deleteModal.hidden = true;
+    if (!deleteModal) return;
+
+    deleteModal.hidden = true;
     selectedDeleteTaskId = null;
+
+    if (deleteModalPreviousFocus?.isConnected) {
+        deleteModalPreviousFocus.focus();
+    }
+
+    deleteModalPreviousFocus = null;
 }
 
 function deleteSelectedTask() {
     if (!selectedDeleteTaskId || !currentUser) return;
 
-    const taskExists = tasks.some((task) =>
-        task.id === selectedDeleteTaskId && task.userId === currentUser.id
+    const taskExists = tasks.some(task =>
+        task.id === selectedDeleteTaskId &&
+        task.userId === currentUser.id
     );
 
     if (!taskExists) {
@@ -302,23 +571,24 @@ function deleteSelectedTask() {
         return;
     }
 
-    tasks = tasks.filter((task) =>
+    const previousTasks = tasks;
+
+    tasks = tasks.filter(task =>
         !(task.id === selectedDeleteTaskId && task.userId === currentUser.id)
     );
 
-    saveTasks();
+    if (!saveTasks()) {
+        tasks = previousTasks;
+        return;
+    }
+
     closeDeleteModal();
-    renderTasks();
-    updateDashboard();
-    updateUserInterface();
+    refreshApplication();
 
     showToast("Task deleted successfully.");
 }
 
-function getTaskStatus(task) {
-    return task.status || "scheduled";
-}
-
+// Task status
 function getStatusLabel(status) {
     const labels = {
         scheduled: "Scheduled",
@@ -332,21 +602,26 @@ function getStatusLabel(status) {
 function getNextStatus(status) {
     if (status === "scheduled") return "progress";
     if (status === "progress") return "completed";
+
     return "scheduled";
 }
 
 function getStatusButtonText(status) {
     if (status === "scheduled") return "Start Task";
     if (status === "progress") return "Mark Complete";
+
     return "Reopen";
 }
 
 function updateTaskStatus(taskId) {
-    const task = tasks.find((item) =>
+    const task = tasks.find(item =>
         item.id === taskId && item.userId === currentUser?.id
     );
 
     if (!task) return;
+
+    const previousStatus = task.status;
+    const previousCompletedAt = task.completedAt;
 
     const nextStatus = getNextStatus(getTaskStatus(task));
 
@@ -358,19 +633,28 @@ function updateTaskStatus(taskId) {
         delete task.completedAt;
     }
 
-    saveTasks();
-    renderTasks();
-    updateDashboard();
-    updateUserInterface();
+    if (!saveTasks()) {
+        task.status = previousStatus;
 
+        if (previousCompletedAt) {
+            task.completedAt = previousCompletedAt;
+        } else {
+            delete task.completedAt;
+        }
+
+        return;
+    }
+
+    refreshApplication();
     showToast("Task status updated.");
 }
 
+// Task cards
 function createTaskCard(task) {
     const card = document.createElement("article");
-    const status = getTaskStatus(task);
-
     card.className = "task-card";
+
+    const status = getTaskStatus(task);
 
     const details = document.createElement("div");
     details.className = "task-card-content";
@@ -426,20 +710,24 @@ function createTaskCard(task) {
     return card;
 }
 
+// Task filtering and rendering
 function getFilteredTasks() {
     let filteredTasks = getCurrentUserTasks();
 
     if (activeTaskFilter !== "all") {
-        filteredTasks = filteredTasks.filter((task) =>
+        filteredTasks = filteredTasks.filter(task =>
             getTaskStatus(task) === activeTaskFilter
         );
     }
 
     if (searchQuery) {
-        filteredTasks = filteredTasks.filter((task) =>
-            task.title.toLowerCase().includes(searchQuery) ||
-            (task.description || "").toLowerCase().includes(searchQuery)
-        );
+        filteredTasks = filteredTasks.filter(task => {
+            const title = task.title.toLowerCase();
+            const description = (task.description || "").toLowerCase();
+
+            return title.includes(searchQuery) ||
+                description.includes(searchQuery);
+        });
     }
 
     return filteredTasks.sort((a, b) =>
@@ -450,17 +738,22 @@ function getFilteredTasks() {
 function renderTaskList(container, taskItems, emptyMessage) {
     if (!container) return;
 
-    container.innerHTML = "";
+    container.replaceChildren();
 
     if (taskItems.length === 0) {
-        const empty = document.createElement("p");
+        const empty = document.createElement("div");
         empty.className = "empty-state";
-        empty.textContent = emptyMessage;
+
+        const message = document.createElement("p");
+        message.textContent = emptyMessage;
+
+        empty.appendChild(message);
         container.appendChild(empty);
+
         return;
     }
 
-    taskItems.forEach((task) => {
+    taskItems.forEach(task => {
         container.appendChild(createTaskCard(task));
     });
 }
@@ -472,12 +765,12 @@ function renderTasks() {
     renderTaskList(allTaskList, filteredTasks, "No tasks found.");
 
     const upcomingTasks = userTasks
-        .filter((task) => getTaskStatus(task) === "scheduled")
+        .filter(task => getTaskStatus(task) === "scheduled")
         .sort((a, b) => new Date(a.startTime) - new Date(b.startTime))
         .slice(0, 4);
 
     const recentTasks = [...userTasks]
-        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+        .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
         .slice(0, 4);
 
     renderTaskList(upcomingTaskList, upcomingTasks, "No upcoming tasks.");
@@ -486,16 +779,17 @@ function renderTasks() {
     updateTaskCounts(userTasks);
 }
 
+// Dashboard statistics
 function updateTaskCounts(userTasks = getCurrentUserTasks()) {
-    const scheduledCount = userTasks.filter((task) =>
+    const scheduledCount = userTasks.filter(task =>
         getTaskStatus(task) === "scheduled"
     ).length;
 
-    const progressCount = userTasks.filter((task) =>
+    const progressCount = userTasks.filter(task =>
         getTaskStatus(task) === "progress"
     ).length;
 
-    const completedCount = userTasks.filter((task) =>
+    const completedCount = userTasks.filter(task =>
         getTaskStatus(task) === "completed"
     ).length;
 
@@ -524,77 +818,18 @@ function updateTaskCounts(userTasks = getCurrentUserTasks()) {
     if (elements.summary) {
         elements.summary.textContent = `${getFilteredTasks().length} tasks`;
     }
-}
 
-function ensureCompletionOverview() {
-    const dashboardPage = document.getElementById("dashboard-page");
+    const accountTotalTasks = document.getElementById("account-total-tasks");
 
-    if (!dashboardPage) return null;
-
-    let overview = document.getElementById("completion-overview");
-
-    if (overview) return overview;
-
-    overview = document.createElement("section");
-    overview.id = "completion-overview";
-
-    overview.style.padding = "20px";
-    overview.style.marginBottom = "24px";
-    overview.style.border = "1px solid var(--border-color, #333)";
-    overview.style.borderRadius = "14px";
-    overview.style.background = "var(--card-bg, #181818)";
-
-    const heading = document.createElement("h3");
-    heading.textContent = "Task Completion Overview";
-    heading.style.margin = "0 0 12px";
-
-    const summary = document.createElement("div");
-    summary.id = "completion-overview-summary";
-    summary.style.display = "flex";
-    summary.style.justifyContent = "space-between";
-    summary.style.alignItems = "center";
-    summary.style.gap = "12px";
-    summary.style.marginBottom = "12px";
-
-    const description = document.createElement("span");
-    description.id = "completion-overview-description";
-    description.textContent = "Your completed tasks";
-
-    const percentage = document.createElement("strong");
-    percentage.id = "completion-overview-percentage";
-    percentage.textContent = "0%";
-
-    summary.append(description, percentage);
-
-    const track = document.createElement("div");
-    track.style.height = "9px";
-    track.style.width = "100%";
-    track.style.overflow = "hidden";
-    track.style.borderRadius = "20px";
-    track.style.background = "var(--border-color, #333)";
-
-    const progressBar = document.createElement("div");
-    progressBar.id = "completion-overview-bar";
-    progressBar.style.height = "100%";
-    progressBar.style.width = "0%";
-    progressBar.style.borderRadius = "20px";
-    progressBar.style.background = "var(--primary-color, #7c6cff)";
-    progressBar.style.transition = "width 0.3s ease";
-
-    track.appendChild(progressBar);
-    overview.append(heading, summary, track);
-
-    const insertPosition = dashboardPage.children[1] || null;
-    dashboardPage.insertBefore(overview, insertPosition);
-
-    return overview;
+    if (accountTotalTasks) {
+        accountTotalTasks.textContent = allCount;
+    }
 }
 
 function updateCompletionOverview(userTasks) {
-    ensureCompletionOverview();
-
     const total = userTasks.length;
-    const completed = userTasks.filter((task) =>
+
+    const completed = userTasks.filter(task =>
         getTaskStatus(task) === "completed"
     ).length;
 
@@ -644,6 +879,7 @@ function updateDashboard() {
     updateCompletionOverview(userTasks);
 }
 
+// Create and edit tasks
 function handleTaskFormSubmit(event) {
     event.preventDefault();
 
@@ -665,31 +901,43 @@ function handleTaskFormSubmit(event) {
         return;
     }
 
-    if (selectedDate <= new Date()) {
+    const existingTask = selectedTaskId
+        ? tasks.find(task =>
+            task.id === selectedTaskId &&
+            task.userId === currentUser.id
+        )
+        : null;
+
+    if (selectedTaskId && !existingTask) {
+        showMessage(taskFormMessage, "Task could not be found.");
+        return;
+    }
+
+    // Keep an unchanged past date when editing an older task.
+    const dateChanged = existingTask
+        ? selectedDate.getTime() !== new Date(existingTask.startTime).getTime()
+        : true;
+
+    if (dateChanged && selectedDate <= new Date()) {
         showMessage(taskFormMessage, "Please choose a future date and time.");
         return;
     }
 
-    if (selectedTaskId) {
-        const task = tasks.find((item) =>
-            item.id === selectedTaskId && item.userId === currentUser.id
-        );
+    if (existingTask) {
+        const previousTask = { ...existingTask };
 
-        if (!task) {
-            showMessage(taskFormMessage, "Task could not be found.");
+        existingTask.title = title;
+        existingTask.description = description;
+        existingTask.startTime = selectedDate.toISOString();
+        existingTask.updatedAt = new Date().toISOString();
+
+        if (!saveTasks()) {
+            Object.assign(existingTask, previousTask);
             return;
         }
 
-        task.title = title;
-        task.description = description;
-        task.startTime = selectedDate.toISOString();
-        task.updatedAt = new Date().toISOString();
-
-        saveTasks();
         closeTaskModal();
-        renderTasks();
-        updateDashboard();
-        updateUserInterface();
+        refreshApplication();
 
         showToast("Task updated successfully.");
         return;
@@ -706,96 +954,19 @@ function handleTaskFormSubmit(event) {
     };
 
     tasks.push(newTask);
-    saveTasks();
+
+    if (!saveTasks()) {
+        tasks = tasks.filter(task => task.id !== newTask.id);
+        return;
+    }
 
     closeTaskModal();
-    renderTasks();
-    updateDashboard();
-    updateUserInterface();
+    refreshApplication();
 
     showToast("Task created successfully.");
 }
 
-function handleSignup(event) {
-    event.preventDefault();
-
-    const username = signupUsernameInput.value.trim();
-    const email = signupEmailInput.value.trim().toLowerCase();
-    const password = signupPasswordInput.value;
-    const confirmPassword = signupConfirmPasswordInput.value;
-
-    if (!username || !email || !password || !confirmPassword) {
-        showMessage(signupMessage, "Please fill in all fields.");
-        return;
-    }
-
-    if (!isValidEmail(email)) {
-        showMessage(signupMessage, "Please enter a valid email address.");
-        return;
-    }
-
-    if (password.length < 6) {
-        showMessage(signupMessage, "Password must be at least 6 characters.");
-        return;
-    }
-
-    if (password !== confirmPassword) {
-        showMessage(signupMessage, "Passwords do not match.");
-        return;
-    }
-
-    if (users.some((user) => user.email === email)) {
-        showMessage(signupMessage, "An account with this email already exists.");
-        return;
-    }
-
-    const newUser = {
-        id: generateId(),
-        username,
-        email,
-        password,
-        createdAt: new Date().toISOString()
-    };
-
-    users.push(newUser);
-    currentUser = newUser;
-
-    saveUsers();
-    saveCurrentUser();
-
-    signupForm.reset();
-    showWorkspace();
-    showToast("Account created successfully.");
-}
-
-function handleLogin(event) {
-    event.preventDefault();
-
-    const email = loginEmailInput.value.trim().toLowerCase();
-    const password = loginPasswordInput.value;
-
-    if (!email || !password) {
-        showMessage(loginMessage, "Please enter your email and password.");
-        return;
-    }
-
-    const user = users.find((item) =>
-        item.email === email && item.password === password
-    );
-
-    if (!user) {
-        showMessage(loginMessage, "Invalid email or password.");
-        return;
-    }
-
-    currentUser = user;
-    saveCurrentUser();
-
-    loginForm.reset();
-    showWorkspace();
-    showToast("Welcome back!");
-}
-
+// Account settings
 function handleAccountUpdate(event) {
     event.preventDefault();
 
@@ -814,8 +985,9 @@ function handleAccountUpdate(event) {
         return;
     }
 
-    const emailAlreadyUsed = users.some((user) =>
-        user.email === email && user.id !== currentUser.id
+    const emailAlreadyUsed = users.some(user =>
+        user.email.toLowerCase() === email &&
+        user.id !== currentUser.id
     );
 
     if (emailAlreadyUsed) {
@@ -823,7 +995,7 @@ function handleAccountUpdate(event) {
         return;
     }
 
-    const userIndex = users.findIndex((user) =>
+    const userIndex = users.findIndex(user =>
         user.id === currentUser.id
     );
 
@@ -832,98 +1004,146 @@ function handleAccountUpdate(event) {
         return;
     }
 
+    const previousUser = users[userIndex];
+
     users[userIndex] = {
-        ...users[userIndex],
+        ...previousUser,
         username,
         email
     };
 
     currentUser = users[userIndex];
 
-    saveUsers();
-    saveCurrentUser();
+    if (!saveUsers() || !saveCurrentUser()) {
+        users[userIndex] = previousUser;
+        currentUser = previousUser;
+        saveUsers();
+        saveCurrentUser();
+        return;
+    }
+
     updateUserInterface();
 
     showMessage(accountMessage, "Account details updated successfully.", "success");
     showToast("Account updated successfully.");
 }
 
-function handleLogout() {
-    currentUser = null;
-    localStorage.removeItem(STORAGE_KEYS.currentUser);
-
-    showAuthScreen();
-    switchAuthTab("login");
-    showToast("You have been signed out.");
+// Refresh the parts of the app that depend on task data.
+function refreshApplication() {
+    renderTasks();
+    updateDashboard();
+    updateUserInterface();
 }
 
-showLoginButton?.addEventListener("click", () => switchAuthTab("login"));
-showSignupButton?.addEventListener("click", () => switchAuthTab("signup"));
+// Modal keyboard and focus handling
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        if (deleteModal && !deleteModal.hidden) {
+            closeDeleteModal();
+        } else if (taskModal && !taskModal.hidden) {
+            closeTaskModal();
+        } else {
+            sidebar?.classList.remove("open");
+            menuToggle?.setAttribute("aria-expanded", "false");
+        }
+    }
+});
+
+// Authentication events
+showLoginButton?.addEventListener("click", () => {
+    switchAuthTab("login");
+});
+
+showSignupButton?.addEventListener("click", () => {
+    switchAuthTab("signup");
+});
 
 signupForm?.addEventListener("submit", handleSignup);
 loginForm?.addEventListener("submit", handleLogin);
 signOutButton?.addEventListener("click", handleLogout);
 
-accountForm?.addEventListener("submit", handleAccountUpdate);
-
-document.querySelectorAll("[data-page]").forEach((link) => {
-    link.addEventListener("click", () => showPage(link.dataset.page));
+// Navigation events
+document.querySelectorAll("[data-page]").forEach(link => {
+    link.addEventListener("click", event => {
+        event.preventDefault();
+        showPage(link.dataset.page);
+    });
 });
 
 menuToggle?.addEventListener("click", () => {
-    sidebar?.classList.toggle("open");
+    const isOpen = sidebar?.classList.toggle("open");
+
+    menuToggle.setAttribute("aria-expanded", String(Boolean(isOpen)));
 });
 
+// Task events
 addTaskButton?.addEventListener("click", openTaskModal);
 closeTaskModalButton?.addEventListener("click", closeTaskModal);
 cancelTaskButton?.addEventListener("click", closeTaskModal);
+
 taskForm?.addEventListener("submit", handleTaskFormSubmit);
 
 closeDeleteModalButton?.addEventListener("click", closeDeleteModal);
 cancelDeleteButton?.addEventListener("click", closeDeleteModal);
 confirmDeleteButton?.addEventListener("click", deleteSelectedTask);
 
-deleteModal?.addEventListener("click", (event) => {
-    if (event.target === deleteModal) closeDeleteModal();
+taskModal?.addEventListener("click", event => {
+    if (event.target === taskModal) {
+        closeTaskModal();
+    }
 });
 
-taskModal?.addEventListener("click", (event) => {
-    if (event.target === taskModal) closeTaskModal();
+deleteModal?.addEventListener("click", event => {
+    if (event.target === deleteModal) {
+        closeDeleteModal();
+    }
 });
 
-taskSearchInput?.addEventListener("input", (event) => {
+// Search and filters
+taskSearchInput?.addEventListener("input", event => {
     searchQuery = event.target.value.trim().toLowerCase();
     renderTasks();
 });
 
-document.querySelectorAll("[data-task-filter]").forEach((button) => {
+document.querySelectorAll("[data-task-filter]").forEach(button => {
     button.addEventListener("click", () => {
         activeTaskFilter = button.dataset.taskFilter;
 
-        document.querySelectorAll("[data-task-filter]").forEach((filter) => {
-            filter.classList.toggle("active", filter === button);
+        document.querySelectorAll("[data-task-filter]").forEach(filter => {
+            const isActive = filter === button;
+
+            filter.classList.toggle("active", isActive);
+            filter.setAttribute("aria-pressed", String(isActive));
         });
 
         renderTasks();
     });
 });
 
-document.addEventListener("DOMContentLoaded", () => {
+// Account events
+accountForm?.addEventListener("submit", handleAccountUpdate);
+
+// Restore the saved session when the app starts.
+function initializeApp() {
     switchAuthTab("login");
 
-    if (currentUser) {
-        const savedUser = users.find((user) => user.id === currentUser.id);
+    // Remove malformed task records without affecting other users' tasks.
+    tasks = tasks.filter(isValidTask);
+
+    if (currentUser && currentUser.id) {
+        const savedUser = users.find(user => user.id === currentUser.id);
 
         if (savedUser) {
             currentUser = savedUser;
             saveCurrentUser();
             showWorkspace();
-        } else {
-            currentUser = null;
-            localStorage.removeItem(STORAGE_KEYS.currentUser);
-            showAuthScreen();
+            return;
         }
-    } else {
-        showAuthScreen();
     }
-})
+
+    currentUser = null;
+    saveCurrentUser();
+    showAuthScreen();
+}
+
+initializeApp();

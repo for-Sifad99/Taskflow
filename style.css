@@ -438,8 +438,6 @@ textarea {
   font-weight: 700;
 }
 
-/* Dashboard Task Items */
-
 #upcoming-task-list,
 #recent-task-list {
   display: flex;
@@ -490,8 +488,6 @@ textarea {
   font-weight: 600;
 }
 
-/* Dashboard Empty State */
-
 .dashboard-empty {
   padding: 25px 15px;
   text-align: center;
@@ -500,6 +496,102 @@ textarea {
   background-color: #1e222d;
   border: 1px dashed #343a48;
   border-radius: 9px;
+}
+
+/* Task Management Toolbar */
+
+#add-task-button {
+  padding: 11px 18px;
+  border-radius: 8px;
+  background-color: #7565e8;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+#add-task-button:hover {
+  background-color: #6252d6;
+  transform: translateY(-2px);
+}
+
+.task-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px;
+  margin-bottom: 20px;
+  background-color: #171a23;
+  border: 1px solid #292e3a;
+  border-radius: 12px;
+}
+
+#task-search {
+  max-width: 420px;
+  height: 44px;
+  padding-left: 15px;
+  background-color: #10131b;
+  border-color: #303644;
+}
+
+#task-search:focus {
+  border-color: #7565e8;
+}
+
+/* Task Filters */
+
+.task-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.task-filters button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border: 1px solid #303644;
+  border-radius: 8px;
+  background-color: #1e222d;
+  color: #a5adbd;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.task-filters button:hover {
+  color: #ffffff;
+  border-color: #7565e8;
+}
+
+.task-filters button.active {
+  background-color: rgba(117, 101, 232, 0.16);
+  border-color: #7565e8;
+  color: #b5aaff;
+}
+
+.task-filters button span {
+  min-width: 21px;
+  padding: 1px 6px;
+  text-align: center;
+  border-radius: 5px;
+  background-color: #303644;
+  color: #d1d5db;
+  font-size: 11px;
+}
+
+.task-filters button.active span {
+  background-color: #7565e8;
+  color: #ffffff;
+}
+
+/* Task List Summary */
+
+#task-list-summary {
+  margin-bottom: 15px;
+  color: #9299a8;
+  font-size: 13px;
 }
 
 /* Responsive Layout */
@@ -564,6 +656,18 @@ textarea {
     align-items: flex-start;
     flex-direction: column;
   }
+
+  .task-toolbar {
+    padding: 16px;
+  }
+
+  #task-search {
+    max-width: 100%;
+  }
+
+  .task-filters {
+    gap: 8px;
+  }
 }
 
 @media (max-width: 480px) {
@@ -582,5 +686,9 @@ textarea {
 
   .auth-container form h2 {
     font-size: 20px;
+  }
+
+  #add-task-button {
+    width: 100%;
   }
 }

@@ -119,7 +119,6 @@ function showToast(message, type = "success") {
     toast.textContent = message;
 
     toastContainer.appendChild(toast);
-
     setTimeout(() => toast.remove(), 3000);
 }
 
@@ -168,6 +167,8 @@ function updateUserInterface() {
     const accountDisplayName = document.getElementById("account-display-name");
     const accountDisplayEmail = document.getElementById("account-display-email");
     const accountAvatar = document.getElementById("account-avatar");
+    const accountCreatedDate = document.getElementById("account-created-date");
+    const accountTotalTasks = document.getElementById("account-total-tasks");
 
     if (accountUsernameInput) accountUsernameInput.value = currentUser.username;
     if (accountEmailInput) accountEmailInput.value = currentUser.email;
@@ -183,9 +184,6 @@ function updateUserInterface() {
     if (accountAvatar) {
         accountAvatar.textContent = getInitials(currentUser.username);
     }
-
-    const accountCreatedDate = document.getElementById("account-created-date");
-    const accountTotalTasks = document.getElementById("account-total-tasks");
 
     if (accountCreatedDate && currentUser.createdAt) {
         accountCreatedDate.textContent = new Date(
@@ -528,8 +526,110 @@ function updateTaskCounts(userTasks = getCurrentUserTasks()) {
     }
 }
 
+function ensureCompletionOverview() {
+    const dashboardPage = document.getElementById("dashboard-page");
+
+    if (!dashboardPage) return null;
+
+    let overview = document.getElementById("completion-overview");
+
+    if (overview) return overview;
+
+    overview = document.createElement("section");
+    overview.id = "completion-overview";
+
+    overview.style.padding = "20px";
+    overview.style.marginBottom = "24px";
+    overview.style.border = "1px solid var(--border-color, #333)";
+    overview.style.borderRadius = "14px";
+    overview.style.background = "var(--card-bg, #181818)";
+
+    const heading = document.createElement("h3");
+    heading.textContent = "Task Completion Overview";
+    heading.style.margin = "0 0 12px";
+
+    const summary = document.createElement("div");
+    summary.id = "completion-overview-summary";
+    summary.style.display = "flex";
+    summary.style.justifyContent = "space-between";
+    summary.style.alignItems = "center";
+    summary.style.gap = "12px";
+    summary.style.marginBottom = "12px";
+
+    const description = document.createElement("span");
+    description.id = "completion-overview-description";
+    description.textContent = "Your completed tasks";
+
+    const percentage = document.createElement("strong");
+    percentage.id = "completion-overview-percentage";
+    percentage.textContent = "0%";
+
+    summary.append(description, percentage);
+
+    const track = document.createElement("div");
+    track.style.height = "9px";
+    track.style.width = "100%";
+    track.style.overflow = "hidden";
+    track.style.borderRadius = "20px";
+    track.style.background = "var(--border-color, #333)";
+
+    const progressBar = document.createElement("div");
+    progressBar.id = "completion-overview-bar";
+    progressBar.style.height = "100%";
+    progressBar.style.width = "0%";
+    progressBar.style.borderRadius = "20px";
+    progressBar.style.background = "var(--primary-color, #7c6cff)";
+    progressBar.style.transition = "width 0.3s ease";
+
+    track.appendChild(progressBar);
+    overview.append(heading, summary, track);
+
+    const insertPosition = dashboardPage.children[1] || null;
+    dashboardPage.insertBefore(overview, insertPosition);
+
+    return overview;
+}
+
+function updateCompletionOverview(userTasks) {
+    ensureCompletionOverview();
+
+    const total = userTasks.length;
+    const completed = userTasks.filter((task) =>
+        getTaskStatus(task) === "completed"
+    ).length;
+
+    const percentage = total === 0
+        ? 0
+        : Math.round((completed / total) * 100);
+
+    const description = document.getElementById(
+        "completion-overview-description"
+    );
+
+    const percentageText = document.getElementById(
+        "completion-overview-percentage"
+    );
+
+    const progressBar = document.getElementById(
+        "completion-overview-bar"
+    );
+
+    if (description) {
+        description.textContent = `${completed} of ${total} tasks completed`;
+    }
+
+    if (percentageText) {
+        percentageText.textContent = `${percentage}%`;
+    }
+
+    if (progressBar) {
+        progressBar.style.width = `${percentage}%`;
+    }
+}
+
 function updateDashboard() {
     const dateElement = document.getElementById("current-date");
+    const userTasks = getCurrentUserTasks();
 
     if (dateElement) {
         dateElement.textContent = new Date().toLocaleDateString("en-US", {
@@ -540,7 +640,8 @@ function updateDashboard() {
         });
     }
 
-    updateTaskCounts();
+    updateTaskCounts(userTasks);
+    updateCompletionOverview(userTasks);
 }
 
 function handleTaskFormSubmit(event) {
@@ -741,7 +842,6 @@ function handleAccountUpdate(event) {
 
     saveUsers();
     saveCurrentUser();
-
     updateUserInterface();
 
     showMessage(accountMessage, "Account details updated successfully.", "success");
@@ -826,4 +926,4 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
         showAuthScreen();
     }
-});
+})

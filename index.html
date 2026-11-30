@@ -29,36 +29,44 @@
 
         <form id="login-form">
           <h3>Login to your account</h3>
+
           <div class="form-group">
             <label for="login-email">Gmail Address</label>
             <input type="email" id="login-email" placeholder="Enter your Gmail" required>
           </div>
+
           <div class="form-group">
             <label for="login-password">Password</label>
             <input type="password" id="login-password" placeholder="Enter your password" required>
           </div>
+
           <p class="form-message" id="login-message"></p>
           <button type="submit">Login</button>
         </form>
 
         <form id="signup-form" hidden>
           <h3>Create an account</h3>
+
           <div class="form-group">
             <label for="signup-username">Username</label>
             <input type="text" id="signup-username" placeholder="Enter your username" required>
           </div>
+
           <div class="form-group">
             <label for="signup-email">Gmail Address</label>
             <input type="email" id="signup-email" placeholder="Enter your Gmail" required>
           </div>
+
           <div class="form-group">
             <label for="signup-password">Password</label>
             <input type="password" id="signup-password" placeholder="Create a password" required>
           </div>
+
           <div class="form-group">
             <label for="signup-confirm-password">Confirm Password</label>
             <input type="password" id="signup-confirm-password" placeholder="Confirm your password" required>
           </div>
+
           <p class="form-message" id="signup-message"></p>
           <button type="submit">Create Account</button>
         </form>
@@ -107,10 +115,12 @@
               <h3>Scheduled</h3>
               <p id="scheduled-count">0</p>
             </article>
+
             <article class="stat-card">
               <h3>In Progress</h3>
               <p id="progress-count">0</p>
             </article>
+
             <article class="stat-card">
               <h3>Completed</h3>
               <p id="completed-count">0</p>
@@ -129,26 +139,18 @@
         </section>
 
         <section class="tasks-page" id="tasks-page" hidden>
-
           <div class="page-heading">
             <div>
               <h1>My Tasks</h1>
               <p>Organize and manage your daily activities.</p>
             </div>
 
-            <button type="button" id="add-task-button">
-              Add New Task
-            </button>
+            <button type="button" id="add-task-button">Add New Task</button>
           </div>
 
           <div class="task-toolbar">
-
             <div class="task-search">
-              <input
-                type="search"
-                id="task-search"
-                placeholder="Search your tasks..."
-              >
+              <input type="search" id="task-search" placeholder="Search your tasks...">
             </div>
 
             <div class="task-filters">
@@ -168,7 +170,6 @@
                 Completed <span id="completed-tab-count">0</span>
               </button>
             </div>
-
           </div>
 
           <div class="task-list-header">
@@ -176,11 +177,76 @@
           </div>
 
           <div id="all-task-list" class="task-list"></div>
-
         </section>
 
         <section class="account-page" id="account-page" hidden>
-          <h1>My Account</h1>
+
+          <div class="page-heading">
+            <div>
+              <h1>My Account</h1>
+              <p>Manage your personal information.</p>
+            </div>
+          </div>
+
+          <div class="account-profile">
+
+            <div class="account-avatar" id="account-avatar">U</div>
+
+            <div class="account-profile-info">
+              <h2 id="account-display-name">Username</h2>
+              <p id="account-display-email">user@gmail.com</p>
+            </div>
+
+          </div>
+
+          <section class="account-details">
+
+            <h2>Personal Information</h2>
+
+            <form id="account-form">
+
+              <div class="form-group">
+                <label for="account-username">Username</label>
+                <input
+                  type="text"
+                  id="account-username"
+                  placeholder="Enter your username"
+                  required
+                >
+              </div>
+
+              <div class="form-group">
+                <label for="account-email">Gmail Address</label>
+                <input
+                  type="email"
+                  id="account-email"
+                  placeholder="Enter your Gmail"
+                  required
+                >
+              </div>
+
+              <p class="form-message" id="account-message"></p>
+
+              <button type="submit">Save Changes</button>
+
+            </form>
+
+          </section>
+
+          <section class="account-details">
+            <h2>Account Information</h2>
+
+            <div class="account-info-row">
+              <span>Account Created</span>
+              <strong id="account-created-date">-</strong>
+            </div>
+
+            <div class="account-info-row">
+              <span>Total Tasks</span>
+              <strong id="account-total-tasks">0</strong>
+            </div>
+          </section>
+
         </section>
 
       </main>

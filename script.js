@@ -122,6 +122,29 @@ function isValidEmail(email) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
+function switchAuthTab(tab) {
+    const isLogin = tab === "login";
+
+    loginForm.hidden = !isLogin;
+    signupForm.hidden = isLogin;
+
+    showLoginButton.classList.toggle("active", isLogin);
+    showSignupButton.classList.toggle("active", !isLogin);
+
+    clearMessage(loginMessage);
+    clearMessage(signupMessage);
+}
+
+showLoginButton.addEventListener("click", () => {
+    switchAuthTab("login");
+});
+
+showSignupButton.addEventListener("click", () => {
+    switchAuthTab("signup");
+});
+
 document.addEventListener("DOMContentLoaded", () => {
+    switchAuthTab("login");
+
     console.log("TaskFlow application initialized.");
 });

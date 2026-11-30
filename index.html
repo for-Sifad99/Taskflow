@@ -1,38 +1,35 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="TaskFlow - Manage and organize your daily tasks.">
-  <title>TaskFlow - Task Management</title>
+  <title>TaskFlow - Manage Your Tasks</title>
   <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
 </head>
 <body>
 
   <div class="app-container">
 
-    <section class="auth-section" id="auth-screen">
+    <!-- Authentication Screen -->
+    <section class="auth-screen" id="auth-screen">
       <div class="auth-container">
 
-        <div class="auth-heading">
+        <div class="auth-brand">
           <h1>TaskFlow</h1>
-          <h2>Welcome to TaskFlow</h2>
-          <p>Sign in to manage your daily tasks.</p>
+          <p>Organize your work. Simplify your life.</p>
         </div>
 
         <div class="auth-tabs">
-          <button type="button" id="show-login">Login</button>
+          <button type="button" id="show-login" class="active">Login</button>
           <button type="button" id="show-signup">Sign Up</button>
         </div>
 
         <form id="login-form">
-          <h3>Login to your account</h3>
+          <h2>Welcome Back</h2>
 
           <div class="form-group">
-            <label for="login-email">Gmail Address</label>
-            <input type="email" id="login-email" placeholder="Enter your Gmail" required>
+            <label for="login-email">Email Address</label>
+            <input type="email" id="login-email" placeholder="Enter your email" required>
           </div>
 
           <div class="form-group">
@@ -40,41 +37,44 @@
             <input type="password" id="login-password" placeholder="Enter your password" required>
           </div>
 
-          <p class="form-message" id="login-message"></p>
+          <p id="login-message" class="form-message"></p>
+
           <button type="submit">Login</button>
         </form>
 
         <form id="signup-form" hidden>
-          <h3>Create an account</h3>
+          <h2>Create Account</h2>
 
           <div class="form-group">
             <label for="signup-username">Username</label>
-            <input type="text" id="signup-username" placeholder="Enter your username" required>
+            <input type="text" id="signup-username" placeholder="Enter username" required>
           </div>
 
           <div class="form-group">
-            <label for="signup-email">Gmail Address</label>
-            <input type="email" id="signup-email" placeholder="Enter your Gmail" required>
+            <label for="signup-email">Email Address</label>
+            <input type="email" id="signup-email" placeholder="Enter your email" required>
           </div>
 
           <div class="form-group">
             <label for="signup-password">Password</label>
-            <input type="password" id="signup-password" placeholder="Create a password" required>
+            <input type="password" id="signup-password" placeholder="Create password" required>
           </div>
 
           <div class="form-group">
             <label for="signup-confirm-password">Confirm Password</label>
-            <input type="password" id="signup-confirm-password" placeholder="Confirm your password" required>
+            <input type="password" id="signup-confirm-password" placeholder="Confirm password" required>
           </div>
 
-          <p class="form-message" id="signup-message"></p>
+          <p id="signup-message" class="form-message"></p>
+
           <button type="submit">Create Account</button>
         </form>
 
       </div>
     </section>
 
-    <div class="workspace" id="workspace" hidden>
+    <!-- Main Workspace -->
+    <section class="workspace" id="workspace" hidden>
 
       <aside class="sidebar" id="sidebar">
         <div class="sidebar-brand">
@@ -82,76 +82,74 @@
         </div>
 
         <nav class="sidebar-nav">
-          <a href="#dashboard" class="nav-link active" data-page="dashboard">Dashboard</a>
-          <a href="#tasks" class="nav-link" data-page="tasks">My Tasks</a>
-          <a href="#account" class="nav-link" data-page="account">My Account</a>
+          <a href="#" class="active" data-page="dashboard-page">Dashboard</a>
+          <a href="#" data-page="tasks-page">My Tasks</a>
+          <a href="#" data-page="account-page">My Account</a>
         </nav>
 
-        <div class="sidebar-footer">
-          <button type="button" id="logout-button">Sign Out</button>
-        </div>
+        <button type="button" id="logout-button">Sign Out</button>
       </aside>
 
       <main class="main-content">
 
-        <header class="topbar">
-          <button type="button" id="menu-toggle" aria-label="Open menu">Menu</button>
+        <header class="app-header">
+          <button type="button" id="menu-toggle" aria-label="Toggle menu">☰</button>
           <div class="header-user">
             <span id="header-username">User</span>
           </div>
         </header>
 
-        <section class="dashboard-page" id="dashboard-page">
+        <!-- Dashboard Page -->
+        <section class="page" id="dashboard-page">
           <div class="page-heading">
             <div>
               <h1>Dashboard</h1>
-              <p>Welcome back, <span id="welcome-username">User</span>!</p>
+              <p>Welcome back, <span id="welcome-username">User</span>.</p>
             </div>
-            <p id="header-date"></p>
+            <span id="current-date"></span>
           </div>
 
-          <section class="stats-grid">
-            <article class="stat-card">
+          <div class="stats-container">
+            <div class="stat-card">
               <h3>Scheduled</h3>
               <p id="scheduled-count">0</p>
-            </article>
+            </div>
 
-            <article class="stat-card">
+            <div class="stat-card">
               <h3>In Progress</h3>
               <p id="progress-count">0</p>
-            </article>
+            </div>
 
-            <article class="stat-card">
+            <div class="stat-card">
               <h3>Completed</h3>
               <p id="completed-count">0</p>
-            </article>
-          </section>
+            </div>
+          </div>
 
-          <section class="dashboard-section">
+          <div class="dashboard-section">
             <h2>Upcoming Tasks</h2>
             <div id="upcoming-task-list"></div>
-          </section>
+          </div>
 
-          <section class="dashboard-section">
-            <h2>Recent Tasks</h2>
+          <div class="dashboard-section">
+            <h2>Recent Activity</h2>
             <div id="recent-task-list"></div>
-          </section>
+          </div>
         </section>
 
-        <section class="tasks-page" id="tasks-page" hidden>
+        <!-- My Tasks Page -->
+        <section class="page" id="tasks-page" hidden>
           <div class="page-heading">
             <div>
               <h1>My Tasks</h1>
-              <p>Organize and manage your daily activities.</p>
+              <p>Manage and organize your daily tasks.</p>
             </div>
 
             <button type="button" id="add-task-button">Add New Task</button>
           </div>
 
           <div class="task-toolbar">
-            <div class="task-search">
-              <input type="search" id="task-search" placeholder="Search your tasks...">
-            </div>
+            <input type="search" id="task-search" placeholder="Search tasks...">
 
             <div class="task-filters">
               <button type="button" data-task-filter="all" class="active">
@@ -172,117 +170,115 @@
             </div>
           </div>
 
-          <div class="task-list-header">
-            <p id="task-list-summary">Showing all tasks</p>
-          </div>
-
-          <div id="all-task-list" class="task-list"></div>
+          <p id="task-list-summary">All tasks</p>
+          <div id="all-task-list"></div>
         </section>
 
-        <section class="account-page" id="account-page" hidden>
+        <!-- Account Page -->
+        <section class="page" id="account-page" hidden>
           <div class="page-heading">
             <div>
               <h1>My Account</h1>
-              <p>Manage your personal information.</p>
+              <p>Manage your profile information.</p>
             </div>
           </div>
 
           <div class="account-profile">
-            <div class="account-avatar" id="account-avatar">U</div>
-
-            <div class="account-profile-info">
+            <div id="account-avatar">U</div>
+            <div>
               <h2 id="account-display-name">Username</h2>
-              <p id="account-display-email">user@gmail.com</p>
+              <p id="account-display-email">user@example.com</p>
             </div>
           </div>
 
-          <section class="account-details">
-            <h2>Personal Information</h2>
-
-            <form id="account-form">
-              <div class="form-group">
-                <label for="account-username">Username</label>
-                <input type="text" id="account-username" placeholder="Enter your username" required>
-              </div>
-
-              <div class="form-group">
-                <label for="account-email">Gmail Address</label>
-                <input type="email" id="account-email" placeholder="Enter your Gmail" required>
-              </div>
-
-              <p class="form-message" id="account-message"></p>
-              <button type="submit">Save Changes</button>
-            </form>
-          </section>
-
-          <section class="account-details">
-            <h2>Account Information</h2>
-
-            <div class="account-info-row">
-              <span>Account Created</span>
-              <strong id="account-created-date">-</strong>
+          <form id="account-form">
+            <div class="form-group">
+              <label for="account-username">Username</label>
+              <input type="text" id="account-username" required>
             </div>
 
-            <div class="account-info-row">
-              <span>Total Tasks</span>
-              <strong id="account-total-tasks">0</strong>
+            <div class="form-group">
+              <label for="account-email">Email Address</label>
+              <input type="email" id="account-email" required>
             </div>
-          </section>
+
+            <p id="account-message" class="form-message"></p>
+
+            <button type="submit">Save Changes</button>
+          </form>
+
+          <div class="account-information">
+            <p>Account Created: <span id="account-created-date">-</span></p>
+            <p>Total Tasks: <span id="account-total-tasks">0</span></p>
+          </div>
         </section>
 
       </main>
-    </div>
+    </section>
 
+    <!-- Task Creation and Editing Modal -->
     <div class="modal" id="task-modal" hidden>
-
       <div class="modal-content">
-
         <div class="modal-header">
-          <h2 id="task-modal-title">Create a Task</h2>
+          <h2 id="task-modal-title">Create New Task</h2>
           <button type="button" id="close-task-modal" aria-label="Close">×</button>
         </div>
 
         <form id="task-form">
-
           <input type="hidden" id="task-id">
 
           <div class="form-group">
             <label for="task-title">Task Title</label>
-            <input
-              type="text"
-              id="task-title"
-              placeholder="What do you need to do?"
-              required
-            >
+            <input type="text" id="task-title" placeholder="Enter task title" required>
           </div>
 
           <div class="form-group">
             <label for="task-description">Description</label>
-            <textarea
-              id="task-description"
-              placeholder="Add some details about your task..."
-              rows="4"
-            ></textarea>
+            <textarea id="task-description" placeholder="Describe your task"></textarea>
           </div>
 
           <div class="form-group">
-            <label for="task-start-time">Scheduled Date & Time</label>
+            <label for="task-start-time">Scheduled Date and Time</label>
             <input type="datetime-local" id="task-start-time" required>
           </div>
 
-          <p class="form-message" id="task-form-message"></p>
+          <p id="task-form-message" class="form-message"></p>
 
           <div class="modal-actions">
             <button type="button" id="cancel-task-button">Cancel</button>
-            <button type="submit" id="save-task-button">Create Task</button>
+            <button type="submit" id="save-task-button">Save Task</button>
           </div>
-
         </form>
+      </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal" id="delete-modal" hidden>
+      <div class="modal-content delete-modal-content">
+
+        <div class="modal-header">
+          <h2>Delete Task</h2>
+          <button type="button" id="close-delete-modal" aria-label="Close">×</button>
+        </div>
+
+        <div class="delete-modal-body">
+          <p>Are you sure you want to delete this task?</p>
+          <p>This action cannot be undone.</p>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="cancel-delete-button">Cancel</button>
+          <button type="button" id="confirm-delete-button">Delete Task</button>
+        </div>
 
       </div>
     </div>
 
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
   </div>
 
+  <script src="script.js"></script>
 </body>
 </html>

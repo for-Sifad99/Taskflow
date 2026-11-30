@@ -180,7 +180,6 @@
         </section>
 
         <section class="account-page" id="account-page" hidden>
-
           <div class="page-heading">
             <div>
               <h1>My Account</h1>
@@ -189,48 +188,31 @@
           </div>
 
           <div class="account-profile">
-
             <div class="account-avatar" id="account-avatar">U</div>
 
             <div class="account-profile-info">
               <h2 id="account-display-name">Username</h2>
               <p id="account-display-email">user@gmail.com</p>
             </div>
-
           </div>
 
           <section class="account-details">
-
             <h2>Personal Information</h2>
 
             <form id="account-form">
-
               <div class="form-group">
                 <label for="account-username">Username</label>
-                <input
-                  type="text"
-                  id="account-username"
-                  placeholder="Enter your username"
-                  required
-                >
+                <input type="text" id="account-username" placeholder="Enter your username" required>
               </div>
 
               <div class="form-group">
                 <label for="account-email">Gmail Address</label>
-                <input
-                  type="email"
-                  id="account-email"
-                  placeholder="Enter your Gmail"
-                  required
-                >
+                <input type="email" id="account-email" placeholder="Enter your Gmail" required>
               </div>
 
               <p class="form-message" id="account-message"></p>
-
               <button type="submit">Save Changes</button>
-
             </form>
-
           </section>
 
           <section class="account-details">
@@ -246,11 +228,58 @@
               <strong id="account-total-tasks">0</strong>
             </div>
           </section>
-
         </section>
 
       </main>
+    </div>
 
+    <div class="modal" id="task-modal" hidden>
+
+      <div class="modal-content">
+
+        <div class="modal-header">
+          <h2 id="task-modal-title">Create a Task</h2>
+          <button type="button" id="close-task-modal" aria-label="Close">×</button>
+        </div>
+
+        <form id="task-form">
+
+          <input type="hidden" id="task-id">
+
+          <div class="form-group">
+            <label for="task-title">Task Title</label>
+            <input
+              type="text"
+              id="task-title"
+              placeholder="What do you need to do?"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="task-description">Description</label>
+            <textarea
+              id="task-description"
+              placeholder="Add some details about your task..."
+              rows="4"
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="task-start-time">Scheduled Date & Time</label>
+            <input type="datetime-local" id="task-start-time" required>
+          </div>
+
+          <p class="form-message" id="task-form-message"></p>
+
+          <div class="modal-actions">
+            <button type="button" id="cancel-task-button">Cancel</button>
+            <button type="submit" id="save-task-button">Create Task</button>
+          </div>
+
+        </form>
+
+      </div>
     </div>
 
   </div>
